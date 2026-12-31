@@ -119,6 +119,13 @@
   color: #991b1b;
 }
 
+.version {
+  margin: 0.4rem 0 0;
+  padding: 0 0.75rem;
+  color: var(--gray-500);
+  font-size: 0.75rem;
+}
+
 .mainContent {
   margin-left: 236px;
   padding: 1.75rem 2rem 3rem;

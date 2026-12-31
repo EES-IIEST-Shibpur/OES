@@ -90,6 +90,7 @@ export function AdminLayout({ children }) {
           <button type="button" className={styles.logoutBtn} onClick={handleLogout}>
             <LogOut size={17} aria-hidden="true" /> Log out
           </button>
+          <p className={styles.version}>Version {process.env.NEXT_PUBLIC_APP_VERSION}</p>
         </div>
       </aside>
 

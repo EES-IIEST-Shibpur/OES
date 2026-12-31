@@ -16,6 +16,8 @@ import {
 } from '../../middlewares/auth.middleware.js';
 import {
     loginLimiter,
+    loginIpLimiter,
+    emailIpLimiter,
     forgotPasswordLimiter,
     resetPasswordLimiter,
 } from '../../middlewares/rateLimit.middleware.js';
@@ -23,13 +25,13 @@ import {
 const router = express.Router();
 
 router.post('/signup', signup);
-router.post('/login', loginLimiter, login);
+router.post('/login', loginIpLimiter, loginLimiter, login);
 router.post('/logout', logout);
 
 router.post('/verify-email/:token', verifyEmail);
-router.post('/resend-verification', forgotPasswordLimiter, resendVerificationEmail);
+router.post('/resend-verification', emailIpLimiter, forgotPasswordLimiter, resendVerificationEmail);
 
-router.post('/forgot-password', forgotPasswordLimiter, forgotPassword);
+router.post('/forgot-password', emailIpLimiter, forgotPasswordLimiter, forgotPassword);
 router.post('/reset-password', resetPasswordLimiter, resetPassword);
 
 router.post(

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import express from 'express';
 import authRoutes from '../modules/auth/auth.route.js';
 import profileRoutes from '../modules/profile/profile.route.js';
@@ -9,13 +10,15 @@ import resultRoutes from '../modules/result/result.router.js';
 import leaderboardRoutes from '../modules/leaderboard/leaderboard.route.js'
 import uploadRoutes from './upload.route.js';
 import { sendEmail } from '../services/email.service.js';
-import { forgotPasswordLimiter } from '../middlewares/rateLimit.middleware.js';
+import { contactLimiter } from '../middlewares/rateLimit.middleware.js';
 
 const router = express.Router();
+const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 
 router.get("/health", (req, res) => {
     res.status(200).json({
         success: true,
+        version,
         timestamp: new Date().toISOString(),
         req_IPaddress: req.ip
     });
@@ -39,7 +42,7 @@ const escapeHtml = (str = "") =>
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 
-router.post("/contact", forgotPasswordLimiter, async (req, res) => {
+router.post("/contact", contactLimiter, async (req, res) => {
     try {
         const { name, email, subject, message } = req.body || {};
 

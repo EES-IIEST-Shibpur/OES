@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { BarChart2, Clock, ListChecks, ShieldCheck, Sigma, WifiOff } from 'lucide-react';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
+import { SITE } from '@/constants/site';
 
 export const metadata = {
   title: 'About',
@@ -25,7 +26,7 @@ export default function AboutPage() {
         <section className="bg-linear-to-b from-[#ECFAE5] to-white px-6 py-16 text-center">
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">About AptiCrack</h1>
           <p className="mt-4 max-w-2xl mx-auto text-gray-700 leading-relaxed">
-            AptiCrack helps students practise aptitude tests under real exam conditions. It is built and run by the
+            AptiCrack helps students practise aptitude tests under real exam conditions. It is run by the
             Electrical Engineers&apos; Society (EES) at IIEST Shibpur.
           </p>
         </section>
@@ -52,6 +53,15 @@ export default function AboutPage() {
               ))}
             </div>
           </div>
+        </section>
+
+        <section className="max-w-3xl mx-auto px-6 pt-14 text-center">
+          <h2 className="text-2xl font-bold">Who made it</h2>
+          <p className="mt-3 text-gray-700 leading-relaxed">
+            AptiCrack was designed and developed by <strong>{SITE.developer}</strong> for the {SITE.society},{' '}
+            {SITE.institute}. Have feedback or found a bug? Write to{' '}
+            <a href={`mailto:${SITE.email}`} className="text-[#4a7d45] underline break-all">{SITE.email}</a>.
+          </p>
         </section>
 
         <section className="max-w-3xl mx-auto px-6 py-14 text-center">

@@ -3,8 +3,9 @@
 import { useState, useEffect, useContext } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "../../lib/api";
-import { Mail, Key, ArrowLeft } from "lucide-react";
+import { Mail, ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import PasswordInput from "@/components/PasswordInput";
 import Footer from "@/components/Footer";
 import { AuthContext } from "@/context/AuthContext";
 
@@ -136,20 +137,15 @@ export default function Login() {
 
           <div className="space-y-1">
             <label htmlFor="password" className="text-sm text-gray-700">Password</label>
-            <div className="relative">
-              <Key className="w-4 h-4 absolute left-3 top-3 text-gray-500" />
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                value={password}
-                autoComplete="current-password"
-                placeholder="Enter your password"
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--color-primary)"
-              />
-            </div>
+            <PasswordInput
+              id="password"
+              name="password"
+              required
+              value={password}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
 
           <button

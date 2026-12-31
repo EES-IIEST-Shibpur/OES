@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useResetPassword } from "@/hooks/useApi";
+import PasswordInput from "@/components/PasswordInput";
 import { ArrowLeft, Key } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -88,17 +89,14 @@ export default function ResetPassword() {
                         onChange={(e) => setOtp(e.target.value)}
                     />
 
-                    <div className="relative">
-                        <Key className="w-4 h-4 absolute left-3 top-3 text-gray-500" />
-                        <input
-                            type="password"
-                            required
-                            placeholder="New Password"
-                            className="w-full pl-10 rounded-lg border px-3 py-2 text-sm focus:ring-2 focus:ring-(--color-primary)"
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                        />
-                    </div>
+                    <PasswordInput
+                        required
+                        aria-label="New password"
+                        placeholder="New Password"
+                        autoComplete="new-password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                    />
 
                     <button 
                         type="submit" 

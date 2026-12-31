@@ -65,7 +65,7 @@ export default function Footer() {
           <h2 className="text-sm font-semibold text-white">Get in Touch</h2>
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link href="/contact" prefetch={false} className={linkClass}>Contact Us</Link></li>
-            <li><a href={`mailto:${SITE.email}`} className={`${linkClass} break-words`}>{SITE.email}</a></li>
+            <li><a href={`mailto:${SITE.email}`} className={`${linkClass} break-all`}>{SITE.email}</a></li>
             <li><a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}>LinkedIn</a></li>
             <li><a href={SITE.instagram} target="_blank" rel="noopener noreferrer" className={linkClass}>Instagram</a></li>
           </ul>
@@ -76,10 +76,14 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto px-6 py-4 flex flex-wrap justify-center sm:justify-between gap-x-6 gap-y-2 text-xs text-gray-400">
           <p>© {new Date().getFullYear()} {SITE.society}, {SITE.institute}. All rights reserved.</p>
           <p className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-            <a href={`mailto:${SITE.developerEmail}`} className={linkClass}>Developed by EES Web Team</a>
+            <span>
+              Designed and developed by{' '}
+              <a href={`mailto:${SITE.email}`} className={`${linkClass} font-medium text-gray-200`}>{SITE.developer}</a>
+            </span>
             {ADMIN_URL && (
               <a href={ADMIN_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>Admin</a>
             )}
+            <span>v{process.env.NEXT_PUBLIC_APP_VERSION}</span>
           </p>
         </div>
       </div>

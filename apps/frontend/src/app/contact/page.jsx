@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Mail, Phone, MapPin, Send, Linkedin, Instagram } from 'lucide-react';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
+import { SITE } from '@/constants/site';
 import { apiFetch } from '@/lib/api';
 
 export default function ContactPage() {
@@ -78,7 +79,7 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h3 className="font-semibold text-gray-800 mb-1">Email</h3>
-                      <p className="text-gray-600">contact@eesiiests.org</p>
+                      <a href={`mailto:${SITE.email}`} className="text-gray-600 break-all hover:underline">{SITE.email}</a>
                     </div>
                   </div>
 
