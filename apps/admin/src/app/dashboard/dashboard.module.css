@@ -1,0 +1,185 @@
+.dashboardContainer {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.15rem;
+}
+
+.statCard {
+  background-color: #ffffff;
+  border-radius: 14px;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.statCard:hover {
+  border-color: #bbf7d0;
+  box-shadow: 0 8px 20px -6px rgba(17, 24, 39, 0.08);
+  transform: translateY(-2px);
+}
+
+.statCardIcon {
+  font-size: 1.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.statCardLabel {
+  color: #6b7280;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.35rem;
+}
+
+.statCardValue {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.quickActionsSection,
+.recentSection {
+  background-color: #ffffff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+}
+
+.sectionTitle {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 1.25rem;
+  color: #111827;
+  border-bottom: 1px solid #f3f4f6;
+  padding-bottom: 0.85rem;
+}
+
+.actionButtons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.9rem;
+}
+
+.actionButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.2rem 1.35rem;
+  background-color: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  text-decoration: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.actionButton:hover {
+  background-color: #75B06F;
+  border-color: #75B06F;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px -4px rgba(117, 176, 111, 0.4);
+}
+
+.actionButtonIcon {
+  font-size: 1.45rem;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 2.75rem 1.5rem;
+  color: #6b7280;
+  border: 1px dashed #d1d5db;
+  border-radius: 12px;
+}
+
+.emptyStateIcon {
+  font-size: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.emptyStateText {
+  font-size: 0.95rem;
+  margin-bottom: 1.25rem;
+}
+
+.emptyStateButton {
+  display: inline-block;
+  padding: 0.65rem 1.25rem;
+  background-color: #75B06F;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.emptyStateButton:hover {
+  background-color: #5a9454;
+}
+
+.loadingSpinner {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #75B06F;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.errorMessage {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+}
+
+.loadButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  background-color: #75B06F;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.loadButton:hover:not(:disabled) {
+  background-color: #5a9454;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(117, 176, 111, 0.35);
+}
+
+.loadButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

@@ -1,0 +1,24 @@
+{
+  "name": "oes-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/frontend",
+    "apps/admin",
+    "apps/backend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:frontend": "npm run dev --workspace=oes-frontend",
+    "dev:admin": "npm run dev --workspace=oes-admin",
+    "dev:backend": "npm run dev --workspace=oes_backend",
+    "build": "npm run build --workspace=oes-frontend && npm run build --workspace=oes-admin",
+    "build:frontend": "npm run build --workspace=oes-frontend",
+    "build:admin": "npm run build --workspace=oes-admin",
+    "lint": "npm run lint --workspace=oes-frontend && npm run lint --workspace=oes-admin",
+    "lint:frontend": "npm run lint --workspace=oes-frontend",
+    "lint:admin": "npm run lint --workspace=oes-admin",
+    "start:backend": "npm run start --workspace=oes_backend",
+    "test:backend": "npm run test --workspace=oes_backend"
+  }
+}
