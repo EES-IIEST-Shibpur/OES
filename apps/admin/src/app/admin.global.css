@@ -1,21 +1,21 @@
 :root {
   /* Theme Colors — unified with oes-frontend exam portal */
-  --color-primary: #75B06F;
-  --color-primary-main: #75B06F;
-  --color-primary-hover: #5a9454;
-  --color-primary-dark: #4b7d46;
+  --color-primary: #2E8540;
+  --color-primary-main: #2E8540;
+  --color-primary-hover: #256B33;
+  --color-primary-dark: #256B33;
   --color-primary-light: #f0fdf4;
   --color-primary-soft: #dcfce7;
   --color-primary-border: #bbf7d0;
   --color-primary-text: #166534;
 
-  /* Buttons and links: the brand green is too light to carry white text */
-  --action: #3f7a3a;
-  --action-hover: #33642f;
+  /* Buttons and links use the green from the AptiCrack logo */
+  --action: #2E8540;
+  --action-hover: #256B33;
 
   /* Compatibility aliases */
-  --primary: #75B06F;
-  --primary-dark: #5a9454;
+  --primary: #2E8540;
+  --primary-dark: #256B33;
   --primary-light: #f0fdf4;
   --danger: #dc2626;
   --danger-light: #fef2f2;
@@ -328,3 +328,55 @@ label:has(input[type='file']:focus-visible) {
 .justify-between { justify-content: space-between; }
 .justify-center { justify-content: center; }
 .w-full { width: 100%; }
+
+/* Tables with this class turn into stacked cards on small screens; data-label names each value */
+@media (max-width: 760px) {
+  .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stack-table,
+  .stack-table tbody {
+    display: block;
+  }
+
+  .stack-table tr {
+    display: grid;
+    gap: 0.55rem;
+    padding: 1rem;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .stack-table tr:last-child {
+    border-bottom: none;
+  }
+
+  .stack-table td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    text-align: left !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  .stack-table td[data-label] {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+  }
+
+  .stack-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--gray-600);
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 400;
+  }
+}

@@ -5,6 +5,12 @@ import { CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import MathText from '@/components/MathText';
 import QuestionImages from '@/components/QuestionImages';
 
+const TYPE_LABELS = {
+  SINGLE_CORRECT: 'Single correct',
+  MULTIPLE_CORRECT: 'Multiple correct',
+  NUMERICAL: 'Numerical',
+};
+
 /**
  * AnswerReview Component
  * Displays detailed review of individual answers with full analysis
@@ -69,10 +75,10 @@ const AnswerReview = memo(({ questions }) => {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-      <div className="bg-linear-to-r from-[#75B06F] to-[#6B7F4D] px-8 py-6">
-        <h2 className="text-2xl font-bold text-white">Detailed Answer Analysis</h2>
-        <p className="text-white/90 mt-1">Review each question with correct answers and explanations</p>
+    <div className="bg-white rounded-xl border overflow-hidden">
+      <div className="border-b px-5 sm:px-8 py-5">
+        <h2 className="text-lg font-semibold text-gray-900">Answer review</h2>
+        <p className="mt-0.5 text-sm text-gray-600">Compare your answers with the correct ones.</p>
       </div>
 
       <div className="divide-y divide-gray-200">
@@ -81,11 +87,11 @@ const AnswerReview = memo(({ questions }) => {
           const answered = isAnswered(question);
 
           return (
-            <div key={question.questionId || index} className="px-8 py-6 hover:bg-gray-50 transition">
-              <div className="flex items-start gap-4">
+            <div key={question.questionId || index} className="px-5 sm:px-8 py-6 break-inside-avoid">
+              <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
                 {/* Status Icon */}
                 <div
-                  className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
+                  className={`shrink-0 w-10 h-10 rounded-full hidden sm:flex items-center justify-center ${
                     !answered 
                       ? 'bg-gray-100' 
                       : isCorrect 
@@ -102,15 +108,15 @@ const AnswerReview = memo(({ questions }) => {
                   )}
                 </div>
 
-                <div className="flex-1">
+                <div className="w-full flex-1 min-w-0">
                   {/* Question Header */}
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-3">
                       <h3 className="text-lg font-semibold text-gray-900">
                         Question {question.questionOrder || index + 1}
                       </h3>
                       <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                        {question.questionType.replace('_', ' ')}
+                        {TYPE_LABELS[question.questionType] || question.questionType}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -123,7 +129,7 @@ const AnswerReview = memo(({ questions }) => {
                             : 'bg-red-100 text-red-700'
                         }`}
                       >
-                        {!answered ? 'Not Answered' : isCorrect ? 'Correct' : 'Incorrect'}
+                        {!answered ? 'Not answered' : isCorrect ? 'Correct' : 'Incorrect'}
                       </span>
                       <span className="text-sm font-semibold text-gray-600 bg-blue-50 px-3 py-1 rounded-full">
                         {question.studentAnswer?.marksObtained ?? 0} / {question.marks} marks

@@ -4,7 +4,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useContext, useEffect, useState } from 'react';
 import { useExamResults } from '@/hooks/useApi';
 import ResultsScoreCard from '@/components/results/ResultsScoreCard';
-import ResultsStats from '@/components/results/ResultsStats';
 import ResultsActions from '@/components/results/ResultsActions';
 import AnswerReview from '@/components/results/AnswerReview';
 import ResultsAttemptsList from '@/components/results/ResultsAttemptsList';
@@ -60,9 +59,9 @@ export default function ResultsContent() {
       <div className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-8 w-full">
         <button
           onClick={() => setSelectedExamId(null)}
-          className="mb-6 px-4 py-2 font-medium flex items-center gap-2 text-blue-600 hover:text-blue-800 cursor-pointer"
+          className="mb-5 py-2 print:hidden font-medium flex items-center gap-2 text-[#2E8540] hover:text-[#256B33] cursor-pointer"
         >
-          ← Back to Attempts
+          ← All results
         </button>
         <div className="bg-red-50 border border-red-200 rounded-lg p-6">
           <h3 className="text-lg font-semibold text-red-900 mb-2">Error Loading Results</h3>
@@ -84,9 +83,9 @@ export default function ResultsContent() {
       <div className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-8 w-full">
         <button
           onClick={handleBackToAttempts}
-          className="mb-6 px-4 py-2 font-medium flex items-center gap-2 text-blue-600 hover:text-blue-800 cursor-pointer"
+          className="mb-5 py-2 print:hidden font-medium flex items-center gap-2 text-[#2E8540] hover:text-[#256B33] cursor-pointer"
         >
-          ← Back to Attempts
+          ← All results
         </button>
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-6 text-center">
           <h3 className="text-lg font-semibold text-amber-900 mb-2">
@@ -108,9 +107,9 @@ export default function ResultsContent() {
       <div className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-8 w-full">
         <button
           onClick={handleBackToAttempts}
-          className="mb-6 px-4 py-2 font-medium flex items-center gap-2 text-blue-600 hover:text-blue-800 cursor-pointer"
+          className="mb-5 py-2 print:hidden font-medium flex items-center gap-2 text-[#2E8540] hover:text-[#256B33] cursor-pointer"
         >
-          ← Back to Attempts
+          ← All results
         </button>
         <div className="bg-red-50 border border-red-200 rounded-lg p-6">
           <h3 className="text-lg font-semibold text-red-900 mb-2">Results Unavailable</h3>
@@ -126,9 +125,9 @@ export default function ResultsContent() {
       <div className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-8 w-full">
         <button
           onClick={() => setSelectedExamId(null)}
-          className="mb-6 px-4 py-2 font-medium flex items-center gap-2 text-blue-600 hover:text-blue-800 cursor-pointer"
+          className="mb-5 py-2 print:hidden font-medium flex items-center gap-2 text-[#2E8540] hover:text-[#256B33] cursor-pointer"
         >
-          ← Back to Attempts
+          ← All results
         </button>
         <div className="text-center py-12">
           <h2 className="text-2xl font-bold text-gray-900 mb-2">No Results Found</h2>
@@ -243,37 +242,26 @@ Status: ${(() => {
       {/* Back Button */}
       <button
         onClick={handleBackToAttempts}
-        className="mb-6 px-4 py-2 text-blue-600 hover:text-blue-800 font-medium flex items-center gap-2 cursor-pointer"
+        className="mb-5 py-2 print:hidden text-[#2E8540] hover:text-[#256B33] font-medium flex items-center gap-2 cursor-pointer"
       >
-        ← Back to Attempts
+        ← All results
       </button>
 
       {/* Main Result Card */}
-      <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-8">
+      <div className="bg-white rounded-xl border overflow-hidden mb-8">
         <ResultsScoreCard
+          examTitle={examTitle}
           score={score}
           totalMarks={totalMarks}
-          totalQuestions={totalQuestions}
-          isPass={percentage >= 40}
+          percentage={percentage}
           status={status}
+          submittedAt={submittedAt}
+          correct={correctCount}
+          incorrect={incorrectCount}
+          skipped={Math.max(0, totalQuestions - correctCount - incorrectCount)}
         />
+        <ResultsActions onPrint={handlePrint} onDownload={handleDownload} isPrinting={isPrinting} />
 
-        {/* Details Section */}
-        <div className="px-8 py-8">
-          <ResultsStats
-            correctCount={correctCount}
-            incorrectCount={incorrectCount}
-            submittedAt={submittedAt}
-            percentage={percentage}
-          />
-
-          <ResultsActions
-            onPrint={handlePrint}
-            onDownload={handleDownload}
-            onBackToDashboard={() => router.push('/dashboard')}
-            isPrinting={isPrinting}
-          />
-        </div>
       </div>
 
       {/* Detailed Answers Section */}

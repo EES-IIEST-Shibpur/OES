@@ -79,7 +79,7 @@ export default function ExamInstructionsModal({ isOpen, onClose, onConfirm, exam
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 px-3 py-2 bg-white rounded-lg text-sm" style={{ backgroundColor: "#75B06F", color: "white" }}>
+              <div className="flex items-center gap-2 px-3 py-2 bg-white rounded-lg text-sm" style={{ backgroundColor: "#2E8540", color: "white" }}>
                 <Save className="w-4 h-4" />
                 <span className="font-medium">Save & Next</span>
                 <span className="opacity-90">- Saves your answer and opens the next question</span>
@@ -244,7 +244,7 @@ export default function ExamInstructionsModal({ isOpen, onClose, onConfirm, exam
             onClick={onConfirm}
             disabled={isStarting}
             className="flex items-center gap-2 px-6 py-2.5 rounded-lg text-white font-medium transition hover:opacity-90 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ backgroundColor: "#75B06F" }}
+            style={{ backgroundColor: "#2E8540" }}
           >
             {isStarting ? (
               <>

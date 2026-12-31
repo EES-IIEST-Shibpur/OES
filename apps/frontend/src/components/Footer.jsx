@@ -2,10 +2,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { SITE } from '@/constants/site';
 
-const ADMIN_URL =
-  process.env.NEXT_PUBLIC_ADMIN_URL ||
-  (process.env.NODE_ENV === 'development' ? 'http://localhost:3001' : null);
-
 const COLUMNS = [
   {
     title: 'Platform',
@@ -30,7 +26,7 @@ const linkClass = 'hover:text-white hover:underline transition';
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 text-gray-300 mt-auto">
+    <footer className="bg-gray-900 text-gray-300 mt-auto print:hidden">
       <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-2 lg:grid-cols-5 gap-x-8 gap-y-10">
         <div className="col-span-2">
           <Image
@@ -80,9 +76,7 @@ export default function Footer() {
               Designed and developed by{' '}
               <a href={`mailto:${SITE.email}`} className={`${linkClass} font-medium text-gray-200`}>{SITE.developer}</a>
             </span>
-            {ADMIN_URL && (
-              <a href={ADMIN_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>Admin</a>
-            )}
+            <a href={`${SITE.adminUrl}/login`} className={linkClass}>Admin login</a>
             <span>v{process.env.NEXT_PUBLIC_APP_VERSION}</span>
           </p>
         </div>

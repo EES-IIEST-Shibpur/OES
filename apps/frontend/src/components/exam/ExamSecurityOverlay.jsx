@@ -56,7 +56,7 @@ export default function ExamSecurityOverlay({
             type="button"
             onClick={onEnterFullscreen}
             className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-lg text-white font-semibold hover:opacity-90 transition cursor-pointer"
-            style={{ backgroundColor: '#75B06F' }}
+            style={{ backgroundColor: '#2E8540' }}
           >
             <Maximize2 className="w-4 h-4" />
             Enter Fullscreen to Continue

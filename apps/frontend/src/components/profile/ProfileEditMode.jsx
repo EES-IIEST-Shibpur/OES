@@ -19,6 +19,7 @@ const ProfileEditMode = memo(({
   onSave,
   onCancel,
   isSaving,
+  error,
 }) => {
   return (
     <div className="bg-white rounded-lg shadow-sm border p-6 sm:p-8">
@@ -27,29 +28,30 @@ const ProfileEditMode = memo(({
       <div className="space-y-5">
         {/* Full Name */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-2">
             Full Name <span className="text-red-500">*</span>
           </label>
           <input
+            id="fullName"
             name="fullName"
             placeholder="Enter your full name"
             value={form.fullName}
             onChange={onChange}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full rounded-lg border border-gray-300 px-4 h-11 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2E8540] focus:border-transparent"
           />
-          <p className="text-xs text-gray-500 mt-1">Minimum 3 characters required</p>
         </div>
 
         {/* Course */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="course" className="block text-sm font-medium text-gray-700 mb-2">
             Course <span className="text-red-500">*</span>
           </label>
           <select
+            id="course"
             name="course"
             value={form.course}
             onChange={onChange}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full rounded-lg border border-gray-300 px-4 h-11 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2E8540] focus:border-transparent"
           >
             <option value="">Select Course</option>
             {Object.entries(COURSE_MAP).map(([key, label]) => (
@@ -62,14 +64,15 @@ const ProfileEditMode = memo(({
 
         {/* Department */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="department" className="block text-sm font-medium text-gray-700 mb-2">
             Department <span className="text-red-500">*</span>
           </label>
           <select
+            id="department"
             name="department"
             value={form.department}
             onChange={onChange}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full rounded-lg border border-gray-300 px-4 h-11 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2E8540] focus:border-transparent"
           >
             <option value="">Select Department</option>
             {Object.entries(DEPT_MAP).map(([key, label]) => (
@@ -83,14 +86,15 @@ const ProfileEditMode = memo(({
         {/* Year and Semester in Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="year" className="block text-sm font-medium text-gray-700 mb-2">
               Year <span className="text-red-500">*</span>
             </label>
             <select
-              name="year"
+              id="year"
+            name="year"
               value={form.year}
               onChange={onChange}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full rounded-lg border border-gray-300 px-4 h-11 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2E8540] focus:border-transparent"
             >
               <option value="">Select Year</option>
               {Object.entries(YEAR_MAP).map(([key, label]) => (
@@ -102,14 +106,15 @@ const ProfileEditMode = memo(({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="semester" className="block text-sm font-medium text-gray-700 mb-2">
               Semester <span className="text-red-500">*</span>
             </label>
             <select
-              name="semester"
+              id="semester"
+            name="semester"
               value={form.semester}
               onChange={onChange}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full rounded-lg border border-gray-300 px-4 h-11 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2E8540] focus:border-transparent"
             >
               <option value="">Select Semester</option>
               {Object.entries(SEM_MAP).map(([key, label]) => (
@@ -123,31 +128,35 @@ const ProfileEditMode = memo(({
 
         {/* Enrollment Number */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="enrollmentNumber" className="block text-sm font-medium text-gray-700 mb-2">
             Enrollment Number <span className="text-red-500">*</span>
           </label>
           <input
+            id="enrollmentNumber"
             name="enrollmentNumber"
             placeholder="e.g. 2023EEB005"
             value={form.enrollmentNumber}
             onChange={onChange}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono"
+            className="w-full rounded-lg border border-gray-300 px-4 h-11 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2E8540] focus:border-transparent font-mono"
           />
-          <p className="text-xs text-gray-500 mt-1">Minimum 3 characters required</p>
         </div>
 
+        {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
+
         {/* Buttons */}
-        <div className="flex gap-3 pt-6 border-t">
+        <div className="flex flex-wrap gap-3 pt-6 border-t">
           <button
+            type="button"
             onClick={onSave}
             disabled={isSaving}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-medium bg-[#2E8540] text-white hover:bg-[#256B33] transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Save className="w-4 h-4" />
             {isSaving ? 'Saving...' : 'Save Profile'}
           </button>
 
           <button
+            type="button"
             onClick={onCancel}
             disabled={isSaving}
             className="flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-medium border border-gray-300 text-gray-700 hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed"

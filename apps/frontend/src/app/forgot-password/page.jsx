@@ -1,90 +1,60 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { apiFetch } from "../../lib/api";
-import { ArrowLeft, Mail } from "lucide-react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import AuthShell from '@/components/auth/AuthShell';
+import { Field, Notice, SubmitButton, apiMessage, isValidEmail, linkClass } from '@/components/auth/AuthForm';
+import { apiFetch } from '@/lib/api';
 
 export default function ForgotPassword() {
-    const router = useRouter();
-    const [email, setEmail] = useState("");
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [error, setError] = useState("");
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [pending, setPending] = useState(false);
+  const [errors, setErrors] = useState({});
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError("");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!isValidEmail(email)) return setErrors({ email: 'Enter a valid email address.' });
 
-        // Client-side validation
-        if (!email.trim()) {
-            setError("Email is required");
-            return;
-        }
+    setErrors({});
+    setPending(true);
+    const cleanEmail = email.trim().toLowerCase();
+    const res = await apiFetch('/api/auth/forgot-password', {
+      method: 'POST',
+      body: { email: cleanEmail },
+      skipAuthRedirect: true,
+    });
 
-        if (!email.includes("@") || !email.includes(".")) {
-            setError("Please enter a valid email address");
-            return;
-        }
+    if (res?.status === 200) {
+      sessionStorage.setItem('resetEmail', cleanEmail);
+      router.push('/reset-password');
+      return;
+    }
+    setPending(false);
+    setErrors({ form: apiMessage(res, 'Could not send the code. Please try again.') });
+  };
 
-        setIsSubmitting(true);
-        try {
-            const res = await apiFetch("/api/auth/forgot-password", {
-                method: "POST",
-                body: { email: email.trim().toLowerCase() },
-                skipAuthRedirect: true,
-            });
-
-            if (res?.status === 200) {
-                sessionStorage.setItem("resetEmail", email.trim().toLowerCase());
-                router.push("/reset-password");
-            } else {
-                setError(res?.data?.message || "Failed to send reset email. Please try again.");
-            }
-        } catch (err) {
-            setError("Request failed. Please check your connection and try again.");
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    return (
-        <main className="min-h-screen flex flex-col bg-gray-50">
-            <Navbar />
-            
-            <div className="flex flex-1 items-center justify-center px-6 py-20">
-                <form onSubmit={handleSubmit} className="w-full max-w-sm bg-white border rounded-xl shadow p-8 space-y-5">
-                    <h2 className="text-lg font-semibold text-center">Forgot Password</h2>
-
-                    {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2 text-center">{error}</p>}
-
-                    <p className="text-xs text-gray-600 text-center">Enter your registered email.</p>
-
-                    <div className="relative">
-                        <Mail className="w-4 h-4 absolute left-3 top-3 text-gray-500" />
-                        <input
-                            type="email"
-                            required
-                            placeholder="Email"
-                            className="w-full pl-10 rounded-lg border px-3 py-2 text-sm focus:ring-2 focus:ring-(--color-primary)"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                        />
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        style={{ backgroundColor: "var(--color-primary)" }}
-                        className="w-full text-sm font-medium rounded-lg py-2 text-gray-900 disabled:opacity-50 cursor-pointer"
-                    >
-                        {isSubmitting ? "Sending OTP..." : "Send OTP"}
-                    </button>
-                </form>
-            </div>
-            
-            <Footer />
-        </main>
-    );
+  return (
+    <AuthShell
+      title="Reset your password"
+      subtitle="Enter the email you signed up with. We'll send you a 6-digit code."
+      footer={<>Remembered it? <Link href="/login" className={linkClass}>Back to login</Link></>}
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <Notice>{errors.form}</Notice>
+        <Field
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          error={errors.email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <SubmitButton pending={pending} pendingText="Sending code...">Send code</SubmitButton>
+      </form>
+    </AuthShell>
+  );
 }

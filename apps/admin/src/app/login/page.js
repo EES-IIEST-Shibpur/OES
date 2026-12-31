@@ -28,6 +28,7 @@ function LoginPageContent() {
   const [localError, setLocalError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSlow, setIsSlow] = useState(false);
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -58,9 +59,10 @@ function LoginPageContent() {
     }
 
     setIsSubmitting(true);
+    const slowTimer = setTimeout(() => setIsSlow(true), 5000);
 
     try {
-      const result = await login(formData.email, formData.password);
+      const result = await login(formData.email.trim(), formData.password);
 
       if (result?.success) {
         // Login updates context state synchronously
@@ -73,22 +75,11 @@ function LoginPageContent() {
     } catch (err) {
       setLocalError('An unexpected error occurred');
     } finally {
+      clearTimeout(slowTimer);
+      setIsSlow(false);
       setIsSubmitting(false);
     }
   };
-
-  // Show loading if context is initializing
-  if (authLoading) {
-    return (
-      <div className={styles.loginContainer}>
-        <div className={styles.loginCard}>
-          <div className={styles.loginHeader}>
-            <h1>Loading...</h1>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   // Don't show login form if already authenticated (will redirect)
   if (isAuthenticated) {
@@ -110,6 +101,7 @@ function LoginPageContent() {
             style={{ margin: '0 auto 1.25rem' }}
           />
           <h1>Admin login</h1>
+          <p>For exam organisers. Students log in on the student site.</p>
         </div>
 
         {displayError && (
@@ -126,7 +118,8 @@ function LoginPageContent() {
               value={formData.email}
               onChange={handleChange}
               disabled={isSubmitting}
-              autoComplete="email"
+              autoComplete="username"
+              placeholder="you@example.com"
             />
           </div>
 
@@ -154,6 +147,9 @@ function LoginPageContent() {
           >
             {isSubmitting ? 'Logging in…' : 'Log in'}
           </button>
+          {isSlow && (
+            <p className={styles.slowHint} role="status">The server is waking up. This can take up to a minute.</p>
+          )}
         </form>
       </div>
     </div>

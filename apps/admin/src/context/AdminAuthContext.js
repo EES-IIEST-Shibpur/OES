@@ -106,7 +106,9 @@ export function AdminAuthProvider({ children }) {
 
       return { success: true };
     } catch (err) {
-      const message = err.response?.data?.message || 'Login failed';
+      const message = err.response
+        ? err.response.data?.message || 'Login failed'
+        : "Can't reach the server. Check your connection and try again.";
       setError(message);
       return { success: false, error: message };
     }

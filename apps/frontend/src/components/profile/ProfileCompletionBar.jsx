@@ -15,7 +15,7 @@ const ProfileCompletionBar = memo(({ completionPercentage }) => {
       </div>
       <div className="w-full bg-gray-200 rounded-full h-2">
         <div
-          className="bg-(--color-primary-text) h-2 rounded-full transition-all duration-300"
+          className="bg-(--color-primary) h-2 rounded-full transition-all duration-300"
           style={{ width: `${completionPercentage}%` }}
         ></div>
       </div>

@@ -1,115 +1,90 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useResetPassword } from "@/hooks/useApi";
-import PasswordInput from "@/components/PasswordInput";
-import { ArrowLeft, Key } from "lucide-react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import AuthShell from '@/components/auth/AuthShell';
+import { Field, Notice, ResendButton, SubmitButton, apiMessage, linkClass } from '@/components/auth/AuthForm';
+import PasswordInput from '@/components/PasswordInput';
+import { useResetPassword } from '@/hooks/useApi';
+import { apiFetch } from '@/lib/api';
 
 export default function ResetPassword() {
-    const router = useRouter();
-    const resetPasswordMutation = useResetPassword();
-    
-    const [email, setEmail] = useState("");
-    const [otp, setOtp] = useState("");
-    const [newPassword, setNewPassword] = useState("");
-    const [error, setError] = useState("");
+  const router = useRouter();
+  const resetPassword = useResetPassword();
+  const [email, setEmail] = useState('');
+  const [otp, setOtp] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [errors, setErrors] = useState({});
 
-    useEffect(() => {
-        const storedEmail = sessionStorage.getItem("resetEmail");
-        if (!storedEmail) {
-            router.replace("/forgot-password");
-            return;
-        }
-        let active = true;
-        queueMicrotask(() => {
-            if (active) setEmail(storedEmail);
-        });
-        return () => { active = false; };
-    }, [router]);
+  useEffect(() => {
+    const storedEmail = sessionStorage.getItem('resetEmail');
+    if (!storedEmail) {
+      router.replace('/forgot-password');
+      return;
+    }
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setEmail(storedEmail);
+    });
+    return () => { active = false; };
+  }, [router]);
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError("");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const next = {};
+    if (otp.length !== 6) next.otp = 'Enter the 6-digit code from the email.';
+    if (newPassword.length < 6) next.newPassword = 'Use at least 6 characters.';
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
 
-        // Client-side validation
-        if (!otp.trim()) {
-            setError("OTP is required");
-            return;
-        }
+    const res = await resetPassword.mutateAsync({ email, otp, newPassword });
+    if (res?.status === 200) {
+      sessionStorage.removeItem('resetEmail');
+      router.push('/login?reset=1');
+    } else {
+      setErrors({ form: apiMessage(res, 'Could not reset your password. Please try again.') });
+    }
+  };
 
-        if (!newPassword) {
-            setError("New password is required");
-            return;
-        }
-
-        if (newPassword.length < 6) {
-            setError("Password must be at least 6 characters long");
-            return;
-        }
-
-        try {
-            const res = await resetPasswordMutation.mutateAsync({ 
-                email, 
-                otp, 
-                newPassword 
-            });
-
-            if (res?.status === 200) {
-                sessionStorage.removeItem("resetEmail");
-                router.push("/login");
-            } else {
-                setError(res?.data?.message || "Reset failed. Please try again.");
-            }
-        } catch (err) {
-            setError("Request failed. Please check your connection and try again.");
-        }
-    };
-
-    return (
-        <main className="min-h-screen flex flex-col bg-gray-50">
-            <Navbar />
-            
-            <div className="flex flex-1 items-center justify-center px-6 py-20">
-                <form onSubmit={handleSubmit} className="w-full max-w-sm bg-white border rounded-xl shadow p-8 space-y-5">
-                    <h2 className="text-lg font-semibold text-center">Reset Password</h2>
-
-                    {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2 text-center">{error}</p>}
-
-                    <p className="text-xs text-center text-gray-600">OTP sent to {email}</p>
-
-                    <input
-                        type="text"
-                        placeholder="Enter OTP"
-                        required
-                        className="w-full rounded-lg border px-3 py-2 text-sm focus:ring-2 focus:ring-(--color-primary)"
-                        value={otp}
-                        onChange={(e) => setOtp(e.target.value)}
-                    />
-
-                    <PasswordInput
-                        required
-                        aria-label="New password"
-                        placeholder="New Password"
-                        autoComplete="new-password"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                    />
-
-                    <button 
-                        type="submit" 
-                        disabled={resetPasswordMutation.isPending}
-                        style={{ backgroundColor: "var(--color-primary)" }} 
-                        className="w-full text-sm font-medium rounded-lg py-2 text-gray-900 disabled:opacity-50"
-                    >
-                        {resetPasswordMutation.isPending ? "Resetting..." : "Reset Password"}
-                    </button>
-                </form>
-            </div>
-            
-            <Footer />
-        </main>
-    );
+  return (
+    <AuthShell
+      title="Enter your code"
+      subtitle={<>If <strong className="text-gray-900">{email || 'your email'}</strong> has an account, we sent it a 6-digit code. It works for 15 minutes.</>}
+      footer={<>Wrong email? <Link href="/forgot-password" className={linkClass}>Use a different one</Link></>}
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <Notice>{errors.form}</Notice>
+        <Field
+          id="otp"
+          label="6-digit code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          className="tracking-[0.4em] font-mono"
+          value={otp}
+          error={errors.otp}
+          onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+        />
+        <Field
+          id="newPassword"
+          label="New password"
+          input={PasswordInput}
+          autoComplete="new-password"
+          hint="At least 6 characters."
+          value={newPassword}
+          error={errors.newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+        />
+        <SubmitButton pending={resetPassword.isPending} pendingText="Changing password...">Change password</SubmitButton>
+      </form>
+      <div className="mt-3">
+        <ResendButton
+          startWaiting
+          label="Send a new code"
+          sentText="Sent. Use the newest code; older ones no longer work."
+          onResend={() => apiFetch('/api/auth/forgot-password', { method: 'POST', body: { email }, skipAuthRedirect: true })}
+        />
+      </div>
+    </AuthShell>
+  );
 }

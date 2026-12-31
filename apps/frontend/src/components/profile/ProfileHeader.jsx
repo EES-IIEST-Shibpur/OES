@@ -10,18 +10,18 @@ import { CheckCircle, AlertCircle } from 'lucide-react';
 const ProfileHeader = memo(({ fullName, email, isProfileComplete }) => {
   return (
     <div className="bg-white rounded-lg shadow-sm border p-6 sm:p-8 mb-6">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 border border-gray-300 rounded-full flex items-center justify-center bg-gray-100">
             <span className="text-2xl font-bold text-gray-600">
               {fullName?.charAt(0)?.toUpperCase() || 'U'}
             </span>
           </div>
-          <div>
+          <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
               {fullName || 'User'}
             </h1>
-            <p className="text-sm text-gray-600 mt-1">{email}</p>
+            <p className="text-sm text-gray-600 mt-1 break-all">{email}</p>
           </div>
         </div>
         {isProfileComplete && (
@@ -32,10 +32,11 @@ const ProfileHeader = memo(({ fullName, email, isProfileComplete }) => {
         )}
       </div>
 
-      <p className="text-gray-600 text-sm">
-        Complete your profile to ensure accurate exam records and personalized
-        reports. All fields are required.
-      </p>
+      {!isProfileComplete && (
+        <p className="mt-5 text-gray-600 text-sm">
+          Fill in every field so exam records and the leaderboard show you correctly.
+        </p>
+      )}
     </div>
   );
 });

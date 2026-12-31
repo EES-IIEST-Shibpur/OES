@@ -691,7 +691,7 @@ export default function ExamPage() {
               <button
                 onClick={() => router.push(`/exam/thank-you?examId=${examId}`)}
                 className="w-full py-2.5 rounded-lg text-white font-medium cursor-pointer"
-                style={{ backgroundColor: '#75B06F' }}
+                style={{ backgroundColor: '#2E8540' }}
               >
                 Continue
               </button>
@@ -700,7 +700,7 @@ export default function ExamPage() {
               <button
                 onClick={() => refetchExam()}
                 className="w-full py-2.5 rounded-lg text-white font-medium cursor-pointer"
-                style={{ backgroundColor: '#75B06F' }}
+                style={{ backgroundColor: '#2E8540' }}
               >
                 Try Again
               </button>
@@ -840,7 +840,7 @@ export default function ExamPage() {
                   <label
                     key={opt.id}
                     className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-all ${checked
-                        ? "border-[#75B06F] bg-green-50"
+                        ? "border-[#2E8540] bg-green-50"
                         : "border-gray-200 hover:border-gray-300 bg-white"
                       }`}
                   >
@@ -848,7 +848,7 @@ export default function ExamPage() {
                       type={inputType}
                       checked={checked}
                       onChange={() => handleOptionChange(opt.id)}
-                      className="w-4 h-4 accent-[#75B06F]"
+                      className="w-4 h-4 accent-[#2E8540]"
                     />
                     <span className="text-gray-900"><MathText text={opt.text} /></span>
                   </label>
@@ -861,14 +861,14 @@ export default function ExamPage() {
                 step="any"
                 value={state.answersMap[currentQuestion.id]?.numericalAnswer ?? ""}
                 onChange={(e) => handleNumericalChange(e.target.value)}
-                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-[#75B06F] focus:outline-none text-gray-900"
+                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-[#2E8540] focus:outline-none text-gray-900"
                 placeholder="Enter your answer"
               />
             )}
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap gap-3">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 *:justify-center *:min-h-11">
             <button
               disabled={state.currentIndex === 0}
               onClick={() => dispatch({ type: 'SET_CURRENT_INDEX', payload: state.currentIndex - 1 })}
@@ -881,7 +881,7 @@ export default function ExamPage() {
             <button
               onClick={clearAnswer}
               disabled={saveAnswerMutation.isPending}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="order-1 sm:order-none flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               <X className="w-4 h-4" />
               Clear
@@ -899,8 +899,8 @@ export default function ExamPage() {
             <button
               onClick={saveAndNext}
               disabled={saveAnswerMutation.isPending}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-              style={{ backgroundColor: "#75B06F" }}
+              className="order-1 sm:order-none flex items-center gap-2 px-4 py-2 rounded-lg text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              style={{ backgroundColor: "#2E8540" }}
             >
               {saveAnswerMutation.isPending ? (
                 <>
@@ -918,7 +918,7 @@ export default function ExamPage() {
             <button
               onClick={submitExam}
               disabled={isSubmitting}
-              className="ml-auto flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="order-2 sm:order-none col-span-2 mt-3 sm:mt-0 sm:ml-auto flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {isSubmitting ? (
                 <>
@@ -949,7 +949,7 @@ export default function ExamPage() {
               <div
                 className="h-full rounded-full transition-all duration-300"
                 style={{
-                  backgroundColor: "#75B06F",
+                  backgroundColor: "#2E8540",
                   width: `${(answeredCount / state.questions.length) * 100}%`
                 }}
               />

@@ -1,48 +1,17 @@
-'use client';
+import { Download, Printer } from 'lucide-react';
 
-import { memo } from 'react';
-import { Download, ArrowLeft } from 'lucide-react';
+const buttonClass =
+  'inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-800 hover:bg-gray-50 transition cursor-pointer disabled:opacity-60';
 
-/**
- * ResultsActions Component
- * Displays action buttons for results (Print, Download, Back to Dashboard)
- */
-const ResultsActions = memo(({
-  onPrint,
-  onDownload,
-  onBackToDashboard,
-  isPrinting = false,
-}) => {
+export default function ResultsActions({ onPrint, onDownload, isPrinting = false }) {
   return (
-    <div className="flex flex-wrap gap-4 pt-6 border-t border-gray-200">
-      <button
-        onClick={onPrint}
-        disabled={isPrinting}
-        className="flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
-      >
-        <Download size={20} />
-        Print Results
+    <div className="flex flex-wrap gap-3 border-t px-5 sm:px-8 py-4 print:hidden">
+      <button type="button" onClick={onPrint} disabled={isPrinting} className={buttonClass}>
+        <Printer aria-hidden="true" className="w-4 h-4" />Print
       </button>
-
-      <button
-        onClick={onDownload}
-        className="flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition"
-      >
-        <Download size={20} />
-        Download Report
-      </button>
-
-      <button
-        onClick={onBackToDashboard}
-        className="flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-gray-300 text-gray-600 rounded-lg hover:border-gray-400 transition"
-      >
-        <ArrowLeft size={20} />
-        Back to Dashboard
+      <button type="button" onClick={onDownload} className={buttonClass}>
+        <Download aria-hidden="true" className="w-4 h-4" />Download report
       </button>
     </div>
   );
-});
-
-ResultsActions.displayName = 'ResultsActions';
-
-export default ResultsActions;
+}

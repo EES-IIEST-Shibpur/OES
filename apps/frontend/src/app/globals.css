@@ -1,11 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  /* Theme Colors */
-  --color-primary: #C5D89D;
-  --color-primary-main: #75B06F;
-  --color-primary-hover: #B3C788;
-  --color-primary-light: #E8F0DE;
-  --color-primary-soft: #DDE9C8;
-  --color-primary-text: #6B7F4D;
+  /* The green from the AptiCrack logo; dark enough to carry white text */
+  --color-primary: #2E8540;
+  --color-primary-hover: #256B33;
+  --color-primary-light: #ECFAE5;
+}
+
+@layer base {
+  /* Tailwind 4 borders default to the text colour, which drew black outlines everywhere */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-gray-200);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,169 +1,116 @@
-"use client";
+'use client';
 
-import { useState, useEffect, useContext } from "react";
-import { useRouter } from "next/navigation";
-import { apiFetch } from "../../lib/api";
-import { Mail, ArrowLeft } from "lucide-react";
-import Navbar from "@/components/Navbar";
-import PasswordInput from "@/components/PasswordInput";
-import Footer from "@/components/Footer";
-import { AuthContext } from "@/context/AuthContext";
+import { Suspense, useContext, useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import AuthShell from '@/components/auth/AuthShell';
+import { Field, Notice, ResendButton, SubmitButton, apiMessage, isValidEmail, linkClass } from '@/components/auth/AuthForm';
+import PasswordInput from '@/components/PasswordInput';
+import { SITE } from '@/constants/site';
+import { AuthContext } from '@/context/AuthContext';
+import { useResendVerification } from '@/hooks/useApi';
+import { apiFetch } from '@/lib/api';
+
+/** Confirms the step that sent the student here. */
+function ArrivalNotice() {
+  const params = useSearchParams();
+  if (params.has('verified')) return <Notice type="success">Your email is verified. You can log in now.</Notice>;
+  if (params.has('reset')) return <Notice type="success">Your password is changed. Log in with the new one.</Notice>;
+  return null;
+}
 
 export default function Login() {
-  const router = useRouter();
-  const { login, isAuthenticated, isLoading } = useContext(AuthContext);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  // Show loading while checking authentication
-  if (isLoading) {
-    return null; // or return a loading spinner
-  }
+  const { login } = useContext(AuthContext);
+  const resendVerification = useResendVerification();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [pending, setPending] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [unverifiedEmail, setUnverifiedEmail] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    setUnverifiedEmail('');
 
-    // Client-side validation
-    if (!email.trim()) {
-      setError("Email is required");
+    const next = {};
+    if (!isValidEmail(email)) next.email = 'Enter a valid email address.';
+    if (!password) next.password = 'Enter your password.';
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
+
+    setPending(true);
+    const cleanEmail = email.trim().toLowerCase();
+    const res = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      body: { email: cleanEmail, password },
+      skipAuthRedirect: true,
+    });
+
+    if (res?.status === 200 && res.data?.user) {
+      login(res.data.user);
+      const redirect = new URLSearchParams(window.location.search).get('redirect');
+      const isSafePath = redirect?.startsWith('/') && !redirect.startsWith('//');
+      // Full page load so the middleware sees the new cookie
+      window.location.href = isSafePath ? redirect : '/dashboard';
       return;
     }
 
-    if (!email.includes("@") || !email.includes(".")) {
-      setError("Please enter a valid email address");
-      return;
-    }
-
-    if (!password) {
-      setError("Password is required");
-      return;
-    }
-
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const res = await apiFetch("/api/auth/login", {
-        method: "POST",
-        body: { email, password },
-        skipAuthRedirect: true,
-      });
-
-      if (res?.status === 200 && res?.data?.user) {
-        // Use user data from login response
-        const userData = res.data.user;
-        
-        // Cookie is automatically set by backend, update context
-        login(userData);
-        
-        // Get redirect parameter if present and ensure it is a safe relative path
-        const params = new URLSearchParams(window.location.search);
-        const rawRedirect = params.get('redirect');
-        const redirectTo =
-          rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
-            ? rawRedirect
-            : '/dashboard';
-        
-        // Force a full page navigation to ensure middleware sees the cookie
-        window.location.href = redirectTo;
-      } else {
-        // Display backend error message if available
-        const errorMessage = res?.data?.message || "Login failed. Please try again.";
-        setError(errorMessage);
-      }
-    } catch (err) {
-      // Handle network errors or other issues
-      const errorMessage = err?.message || "Login failed. Please check your connection and try again.";
-      setError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
+    setPending(false);
+    if (res?.status === 403) setUnverifiedEmail(cleanEmail);
+    else setErrors({ form: apiMessage(res, 'Login failed. Please try again.') });
   };
 
   return (
-    <main className="min-h-screen flex flex-col bg-gray-50">
-      <Navbar />
-
-      <div className="flex flex-1 items-center justify-center px-6 py-20">
-        {/* Back Button */}
-        <div className="absolute top-20 left-4">
-          <button
-            onClick={() => router.push('/')}
-            className="mb-4 text-sm underline text-gray-700"
-          >
-            <ArrowLeft/>
-          </button>
-
+    <AuthShell
+      title="Welcome back"
+      subtitle="Log in to take exams and see your results."
+      footer={
+        <div className="space-y-2">
+          <p>New to AptiCrack? <Link href="/signup" className={linkClass}>Create an account</Link></p>
+          <p>Exam organiser? <a href={`${SITE.adminUrl}/login`} className={linkClass}>Admin login</a></p>
         </div>
-        <form
-          onSubmit={handleSubmit}
-          autoComplete="on"
-          className="w-full max-w-sm bg-white border rounded-xl shadow p-8 space-y-5"
-        >
-          {/* <Image src="/images/EES_Logo.png" alt="Welcome Image" width={100} height={50} /> */}
-          <h2 className="text-2xl font-semibold text-center">Welcome Back</h2>
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <Suspense fallback={null}>
+          <ArrivalNotice />
+        </Suspense>
+        <Notice>{errors.form}</Notice>
 
-          {error && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2 text-center">
-              {error}
-            </p>
-          )}
+        <Field
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="username"
+          placeholder="you@example.com"
+          value={email}
+          error={errors.email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Field
+          id="password"
+          label="Password"
+          input={PasswordInput}
+          autoComplete="current-password"
+          value={password}
+          error={errors.password}
+          onChange={(e) => setPassword(e.target.value)}
+          action={<Link href="/forgot-password" className={`text-sm ${linkClass}`}>Forgot password?</Link>}
+        />
+        <SubmitButton pending={pending} pendingText="Logging in...">Log in</SubmitButton>
+      </form>
 
-          <div className="space-y-1">
-            <label htmlFor="email" className="text-sm text-gray-700">Email</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 absolute left-3 top-3 text-gray-500" />
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                value={email}
-                autoComplete="username email"
-                inputMode="email"
-                placeholder="Enter your email"
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--color-primary)"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label htmlFor="password" className="text-sm text-gray-700">Password</label>
-            <PasswordInput
-              id="password"
-              name="password"
-              required
-              value={password}
-              autoComplete="current-password"
-              placeholder="Enter your password"
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            style={{ backgroundColor: "var(--color-primary)" }}
-            className="w-full text-sm font-medium rounded-lg py-2 transition text-gray-900 cursor-pointer"
-          >
-            {loading ? "Logging in..." : "Login"}
-          </button>
-
-          <div className="flex justify-between text-xs text-gray-600">
-            <a href="/signup" className="underline hover:text-gray-900">Sign up</a>
-            <a href="/forgot-password" className="underline hover:text-gray-900">Forgot password?</a>
-          </div>
-        </form>
-      </div>
-
-    </main>
+      {unverifiedEmail && (
+        <div className="mt-5 space-y-3">
+          <Notice>Verify your email before you log in. Open the link we sent to {unverifiedEmail}, or get a new one.</Notice>
+          <ResendButton
+            key={unverifiedEmail}
+            label="Send a new link"
+            sentText="Sent. Check your inbox and spam folder."
+            onResend={() => resendVerification.mutateAsync({ email: unverifiedEmail })}
+          />
+        </div>
+      )}
+    </AuthShell>
   );
 }

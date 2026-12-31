@@ -51,7 +51,7 @@ export default function FAQPage() {
         <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Frequently Asked Questions</h1>
         <p className="mt-3 text-gray-600">
           Quick answers about accounts, exams and results. For the full exam rules, see the{' '}
-          <Link href="/rules" className="text-[#4a7d45] underline">Exam Rules</Link>.
+          <Link href="/rules" className="text-[#2E8540] underline">Exam Rules</Link>.
         </p>
 
         {GROUPS.map((group) => (
@@ -62,7 +62,7 @@ export default function FAQPage() {
                 <details key={question} className="group bg-white rounded-lg border border-gray-200">
                   <summary className="flex items-center justify-between gap-4 p-4 cursor-pointer list-none font-medium [&::-webkit-details-marker]:hidden">
                     {question}
-                    <ChevronDown aria-hidden="true" className="w-5 h-5 shrink-0 text-[#5a9454] transition-transform group-open:rotate-180" />
+                    <ChevronDown aria-hidden="true" className="w-5 h-5 shrink-0 text-[#2E8540] transition-transform group-open:rotate-180" />
                   </summary>
                   <p className="px-4 pb-4 text-gray-600 leading-relaxed">{answer}</p>
                 </details>
@@ -74,7 +74,7 @@ export default function FAQPage() {
         <div className="mt-12 p-6 rounded-xl bg-[#ECFAE5] border border-green-200">
           <h2 className="font-semibold">Still need help?</h2>
           <p className="mt-1 text-sm text-gray-700">Send us a message and include the exam title if it is about an exam.</p>
-          <Link href="/contact" className="mt-4 inline-block px-5 py-2.5 rounded-lg bg-[#4a7d45] text-white text-sm font-semibold hover:bg-[#3d6839] transition">
+          <Link href="/contact" className="mt-4 inline-block px-5 py-2.5 rounded-lg bg-[#2E8540] text-white text-sm font-semibold hover:bg-[#256B33] transition">
             Contact Us
           </Link>
         </div>

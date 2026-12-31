@@ -230,7 +230,7 @@ function LiveMonitorContent() {
           </div>
         ) : (
           <div>
-            <table>
+            <table className="stack-table">
               <thead>
                 <tr>
                   <th>Candidate</th>
@@ -259,7 +259,7 @@ function LiveMonitorContent() {
                         )}
                       </td>
 
-                      <td style={{ whiteSpace: 'nowrap' }}>
+                      <td data-label="Status" style={{ whiteSpace: 'nowrap' }}>
                         <Badge tone={status.tone}>{status.label}</Badge>
                         {row.disqualificationReason && (
                           <div style={{ fontSize: '0.72rem', color: '#991b1b', marginTop: '0.2rem', maxWidth: '180px' }}>
@@ -268,11 +268,11 @@ function LiveMonitorContent() {
                         )}
                       </td>
 
-                      <td style={{ whiteSpace: 'nowrap', color: '#111827', fontWeight: 600 }}>
+                      <td data-label="Progress" style={{ whiteSpace: 'nowrap', color: '#111827', fontWeight: 600 }}>
                         {row.answeredCount}/{row.totalQuestions}
                       </td>
 
-                      <td style={{ whiteSpace: 'nowrap', fontFamily: 'monospace', color: '#374151' }}>
+                      <td data-label="Time left" style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: '#374151' }}>
                         {isLive ? formatDuration(row.remainingSeconds) : '—'}
                         {row.extraTimeMinutes > 0 && (
                           <span style={{ marginLeft: '0.35rem', fontFamily: 'sans-serif', fontSize: '0.7rem', fontWeight: 700, color: '#1e40af', background: '#dbeafe', padding: '0.1rem 0.35rem', borderRadius: '4px' }}>
@@ -281,7 +281,7 @@ function LiveMonitorContent() {
                         )}
                       </td>
 
-                      <td style={{ whiteSpace: 'nowrap' }}>
+                      <td data-label="Warnings" style={{ whiteSpace: 'nowrap' }}>
                         {row.violationCount > 0 || row.isFlagged ? (
                           <Badge tone={row.violationCount >= 3 ? 'red' : 'amber'}>
                             {row.violationCount} warning{row.violationCount === 1 ? '' : 's'}
@@ -291,7 +291,7 @@ function LiveMonitorContent() {
                         )}
                       </td>
 
-                      <td style={{ fontSize: '0.76rem', color: '#6b7280' }}>
+                      <td data-label="Network" style={{ fontSize: '0.76rem', color: '#6b7280' }}>
                         <div style={{ fontFamily: 'monospace' }}>{row.lastIp || row.startIp || '—'}</div>
                         <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap', marginTop: '0.15rem' }}>
                           {row.ipChanged && (
@@ -313,7 +313,7 @@ function LiveMonitorContent() {
                       </td>
 
                       <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                        <div style={{ display: 'inline-flex', gap: '0.35rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                        <div style={{ display: 'inline-flex', gap: '0.35rem', flexWrap: 'wrap' }}>
                           {isLive && (
                             <>
                               <button

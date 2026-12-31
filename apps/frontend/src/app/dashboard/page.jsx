@@ -10,7 +10,6 @@ import Footer from "@/components/Footer";
 import DashboardSkeleton from "@/components/skeletons/DashboardSkeleton";
 import ExamInstructionsModal from "@/components/ExamInstructionsModal";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
-import StatsBar from "@/components/dashboard/StatsBar";
 import ExamSection from "@/components/dashboard/ExamSection";
 import AuthLoadingScreen from "@/components/AuthLoadingScreen";
 import { AuthContext } from "@/context/AuthContext";
@@ -105,7 +104,9 @@ export default function Dashboard() {
     return (
       <div className="min-h-screen flex flex-col bg-gray-50">
         <Navbar />
-        <DashboardSkeleton />
+        <div className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-8 w-full">
+          <DashboardSkeleton />
+        </div>
         <Footer />
       </div>
     );
@@ -124,16 +125,14 @@ export default function Dashboard() {
         isStarting={isStarting}
       />
 
-      <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full">
+      <div className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-8 w-full">
         <DashboardHeader userName={userName} profileComplete={profileComplete} />
-        <StatsBar liveCount={liveExams.length} upcomingCount={upcomingExams.length} />
 
         <ExamSection
-          title="Live Exams"
+          title="Live exams"
           exams={liveExams}
-          isLoading={liveLoading}
-          emptyMessage="No live exams"
-          emptySubtitle="Check back later"
+          isLive
+          emptyMessage="No exam is live right now."
           onExamAction={(examId, examTitle) => {
             const exam = liveExams.find((e) => e.id === examId);
             if (exam?.hasAttempt && exam?.attemptStatus === "IN_PROGRESS") {
@@ -145,11 +144,9 @@ export default function Dashboard() {
         />
 
         <ExamSection
-          title="Upcoming Exams"
+          title="Upcoming exams"
           exams={upcomingExams}
-          isLoading={upcomingLoading}
-          emptyMessage="No upcoming exams"
-          emptySubtitle="All caught up"
+          emptyMessage="Nothing is scheduled yet. New exams will appear here."
         />
       </div>
 

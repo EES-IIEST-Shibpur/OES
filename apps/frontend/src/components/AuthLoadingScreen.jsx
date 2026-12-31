@@ -22,20 +22,20 @@ export default function AuthLoadingScreen() {
             />
             {/* Spinning ring around logo */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-28 h-28 border-4 border-transparent border-t-[#75B06F] rounded-full animate-spin"></div>
+              <div className="w-28 h-28 border-4 border-transparent border-t-[#2E8540] rounded-full animate-spin"></div>
             </div>
           </div>
         </div>
 
         {/* Loading Text */}
         <div className="space-y-3">
-          <h2 className="text-xl font-semibold text-[#6B7F4D]">
+          <h2 className="text-xl font-semibold text-[#256B33]">
             Loading...
           </h2>
           <div className="flex items-center justify-center gap-1.5">
-            <div className="w-2 h-2 bg-[#75B06F] rounded-full animate-bounce [animation-delay:-0.3s]"></div>
-            <div className="w-2 h-2 bg-[#75B06F] rounded-full animate-bounce [animation-delay:-0.15s]"></div>
-            <div className="w-2 h-2 bg-[#75B06F] rounded-full animate-bounce"></div>
+            <div className="w-2 h-2 bg-[#2E8540] rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+            <div className="w-2 h-2 bg-[#2E8540] rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+            <div className="w-2 h-2 bg-[#2E8540] rounded-full animate-bounce"></div>
           </div>
         </div>
       </div>

@@ -20,7 +20,7 @@ export default function QuestionImages({ imageUrls = [] }) {
             key={`${url}-${idx}`}
             type="button"
             onClick={() => setZoomedUrl(url)}
-            className="group relative overflow-hidden rounded-lg border border-gray-200 bg-white p-2 text-left transition hover:border-[#75B06F] cursor-zoom-in"
+            className="group relative overflow-hidden rounded-lg border border-gray-200 bg-white p-2 text-left transition hover:border-[#2E8540] cursor-zoom-in"
             title="Click to zoom"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}

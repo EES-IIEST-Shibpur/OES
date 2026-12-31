@@ -26,7 +26,7 @@ export default function InfoPage({ path, title, intro, sections }) {
           <ol className="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm list-decimal list-inside text-gray-500">
             {sections.map((section) => (
               <li key={section.title}>
-                <a href={`#${slug(section.title)}`} className="text-[#4a7d45] hover:underline">
+                <a href={`#${slug(section.title)}`} className="text-[#2E8540] hover:underline">
                   {section.title}
                 </a>
               </li>
@@ -37,7 +37,7 @@ export default function InfoPage({ path, title, intro, sections }) {
         {sections.map((section) => (
           <section key={section.title} id={slug(section.title)} className="mt-10 scroll-mt-6">
             <h2 className="text-xl font-semibold">{section.title}</h2>
-            <div className="mt-3 space-y-3 text-gray-700 leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_a]:text-[#4a7d45] [&_a]:underline">
+            <div className="mt-3 space-y-3 text-gray-700 leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_a]:text-[#2E8540] [&_a]:underline">
               {section.body}
             </div>
           </section>
@@ -46,7 +46,7 @@ export default function InfoPage({ path, title, intro, sections }) {
         <div className="mt-12 pt-6 border-t border-gray-200 flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <span className="text-gray-500">See also:</span>
           {RELATED.filter((link) => link.href !== path).map((link) => (
-            <Link key={link.href} href={link.href} className="text-[#4a7d45] hover:underline">
+            <Link key={link.href} href={link.href} className="text-[#2E8540] hover:underline">
               {link.label}
             </Link>
           ))}

@@ -179,7 +179,7 @@ function ExamDetailsContent() {
         </EmptyState>
       ) : (
         <div className="card card-flush">
-          <table className={styles.table}>
+          <table className={`stack-table ${styles.table}`}>
             <thead>
               <tr>
                 <th>#</th>
@@ -195,13 +195,13 @@ function ExamDetailsContent() {
             <tbody>
               {questions.map((question, index) => (
                 <tr key={question.id}>
-                  <td>{index + 1}</td>
+                  <td data-label="Question no.">{index + 1}</td>
                   <td className={styles.statement}><MathText text={truncate(question.statement, 160)} /></td>
-                  <td><TypeBadge type={question.questionType} /></td>
-                  <td>{question.domain || '—'}</td>
-                  <td><DifficultyBadge difficulty={question.difficulty} /></td>
-                  <td>{question.ExamQuestion?.marksForEachQuestion ?? question.marks}</td>
-                  <td><ReferenceBadge value={question.referenceNo} /></td>
+                  <td data-label="Type"><TypeBadge type={question.questionType} /></td>
+                  <td data-label="Domain">{question.domain || '—'}</td>
+                  <td data-label="Difficulty"><DifficultyBadge difficulty={question.difficulty} /></td>
+                  <td data-label="Marks">{question.ExamQuestion?.marksForEachQuestion ?? question.marks}</td>
+                  <td data-label="Ref ID"><ReferenceBadge value={question.referenceNo} /></td>
                   {isDraft && (
                     <td>
                       <button

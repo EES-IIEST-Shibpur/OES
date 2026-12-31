@@ -74,7 +74,7 @@ export default function ContactPage() {
 
                 <div className="space-y-6">
                   <div className="flex items-start gap-4">
-                    <div className="p-3 rounded-lg" style={{ backgroundColor: '#75B06F' }}>
+                    <div className="p-3 rounded-lg" style={{ backgroundColor: '#2E8540' }}>
                       <Mail className="w-6 h-6 text-white" />
                     </div>
                     <div>
@@ -84,7 +84,7 @@ export default function ContactPage() {
                   </div>
 
                   <div className="flex items-start gap-4">
-                    <div className="p-3 rounded-lg" style={{ backgroundColor: '#75B06F' }}>
+                    <div className="p-3 rounded-lg" style={{ backgroundColor: '#2E8540' }}>
                       <Phone className="w-6 h-6 text-white" />
                     </div>
                     <div>
@@ -94,7 +94,7 @@ export default function ContactPage() {
                   </div>
 
                   <div className="flex items-start gap-4">
-                    <div className="p-3 rounded-lg" style={{ backgroundColor: '#75B06F' }}>
+                    <div className="p-3 rounded-lg" style={{ backgroundColor: '#2E8540' }}>
                       <MapPin className="w-6 h-6 text-white" />
                     </div>
                     <div>
@@ -115,7 +115,7 @@ export default function ContactPage() {
                       href="https://www.linkedin.com/company/ees-iiests"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-3 rounded-lg bg-[#75B06F] hover:bg-[#5f9659] transition"
+                      className="p-3 rounded-lg bg-[#2E8540] hover:bg-[#256B33] transition"
                       aria-label="LinkedIn"
                     >
                       <Linkedin className="w-5 h-5 text-white" />
@@ -124,7 +124,7 @@ export default function ContactPage() {
                       href="https://instagram.com/ees_iiests"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-3 rounded-lg bg-[#75B06F] hover:bg-[#5f9659] transition"
+                      className="p-3 rounded-lg bg-[#2E8540] hover:bg-[#256B33] transition"
                       aria-label="Instagram"
                     >
                       <Instagram className="w-5 h-5 text-white" />
@@ -150,7 +150,7 @@ export default function ContactPage() {
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#75B06F] focus:border-transparent transition"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E8540] focus:border-transparent transition"
                     placeholder="Your full name"
                   />
                 </div>
@@ -166,7 +166,7 @@ export default function ContactPage() {
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#75B06F] focus:border-transparent transition"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E8540] focus:border-transparent transition"
                     placeholder="you@example.com"
                   />
                 </div>
@@ -182,7 +182,7 @@ export default function ContactPage() {
                     value={formData.subject}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#75B06F] focus:border-transparent transition"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E8540] focus:border-transparent transition"
                     placeholder="How can we help?"
                   />
                 </div>
@@ -198,7 +198,7 @@ export default function ContactPage() {
                     onChange={handleChange}
                     required
                     rows="5"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#75B06F] focus:border-transparent transition resize-none"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E8540] focus:border-transparent transition resize-none"
                     placeholder="Tell us what you need help with"
                   />
                 </div>
@@ -219,7 +219,7 @@ export default function ContactPage() {
                   type="submit"
                   disabled={isSubmitting}
                   className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-white font-medium transition disabled:opacity-50"
-                  style={{ backgroundColor: '#75B06F' }}
+                  style={{ backgroundColor: '#2E8540' }}
                 >
                   {isSubmitting ? (
                     <>Sending...</>

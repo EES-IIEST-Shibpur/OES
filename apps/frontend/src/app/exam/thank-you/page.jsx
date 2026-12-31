@@ -54,7 +54,7 @@ function ThankYouContent() {
             <button
               onClick={() => router.push('/dashboard')}
               className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-white font-medium transition hover:opacity-90 cursor-pointer"
-              style={{ backgroundColor: '#75B06F' }}
+              style={{ backgroundColor: '#2E8540' }}
             >
               <Home className="w-5 h-5" />
               Go to Dashboard

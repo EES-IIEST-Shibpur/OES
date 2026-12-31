@@ -255,10 +255,10 @@ export default function ProfilePage() {
         />
 
         {/* Messages */}
-        <ProfileMessages error={error || (fetchError ? "Failed to load profile. Please try refreshing." : null)} success={success} />
+        <ProfileMessages error={(!editing && error) || (fetchError ? "Failed to load profile. Please try refreshing." : null)} success={success} />
 
         {/* Profile Completion Bar */}
-        <ProfileCompletionBar completionPercentage={completionPercentage} />
+        {completionPercentage < 100 && <ProfileCompletionBar completionPercentage={completionPercentage} />}
 
         {/* Profile Display Mode */}
         {!editing && (
@@ -281,6 +281,7 @@ export default function ProfilePage() {
             onSave={saveProfile}
             onCancel={cancelEdit}
             isSaving={updateProfileMutation.isPending}
+            error={error}
           />
         )}
       </div>

@@ -46,7 +46,7 @@ export default function AboutPage() {
             <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {FEATURES.map(({ icon: Icon, title, text }) => (
                 <div key={title} className="bg-white rounded-xl border border-gray-200 p-6">
-                  <Icon aria-hidden="true" className="w-6 h-6 text-[#5a9454]" />
+                  <Icon aria-hidden="true" className="w-6 h-6 text-[#2E8540]" />
                   <h3 className="mt-3 font-semibold">{title}</h3>
                   <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">{text}</p>
                 </div>
@@ -60,7 +60,7 @@ export default function AboutPage() {
           <p className="mt-3 text-gray-700 leading-relaxed">
             AptiCrack was designed and developed by <strong>{SITE.developer}</strong> for the {SITE.society},{' '}
             {SITE.institute}. Have feedback or found a bug? Write to{' '}
-            <a href={`mailto:${SITE.email}`} className="text-[#4a7d45] underline break-all">{SITE.email}</a>.
+            <a href={`mailto:${SITE.email}`} className="text-[#2E8540] underline break-all">{SITE.email}</a>.
           </p>
         </section>
 
@@ -68,7 +68,7 @@ export default function AboutPage() {
           <h2 className="text-2xl font-bold">Ready to practise?</h2>
           <p className="mt-3 text-gray-600">Create a free account, or read the rules before your first exam.</p>
           <div className="mt-6 flex flex-wrap gap-3 justify-center">
-            <Link href="/signup" className="px-6 py-3 rounded-lg bg-[#4a7d45] text-white text-sm font-semibold hover:bg-[#3d6839] transition">
+            <Link href="/signup" className="px-6 py-3 rounded-lg bg-[#2E8540] text-white text-sm font-semibold hover:bg-[#256B33] transition">
               Create Free Account
             </Link>
             <Link href="/rules" className="px-6 py-3 rounded-lg border border-gray-300 text-sm font-semibold hover:bg-gray-50 transition">
