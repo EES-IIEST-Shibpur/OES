@@ -1,140 +1,123 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ChevronRight, Plus, Sparkles } from 'lucide-react';
 import { useAdminApi } from '@/hooks/useAdminApi';
 import { ProtectedAdminRoute } from '@/components/admin/ProtectedAdminRoute';
 import { AdminLayout } from '@/components/admin/AdminLayout';
+import { Alert, EmptyState, ExamStatusBadge, Loading, Page, PageHeader, StatGrid } from '@/components/admin/ui';
+import { formatDateTime, getExamPhase, plural } from '@/lib/format';
 import styles from './dashboard.module.css';
 
-/**
- * OPTIMIZED DASHBOARD - NO AUTO-FETCH
- * 
- * Performance Pattern:
- * - Page renders instantly (no API calls on mount)
- * - Stats are fetched ONLY when user clicks "Load Stats"
- * - Each action is explicit and user-triggered
- */
+const PHASE_ORDER = { LIVE: 0, UPCOMING: 1, DRAFT: 2 };
+
+const describe = (exam, phase) => {
+  if (phase === 'LIVE') return `Closes ${formatDateTime(exam.endTime)}`;
+  if (phase === 'UPCOMING') return `Opens ${formatDateTime(exam.startTime)}`;
+  const count = exam.questions?.length || 0;
+  return count === 0 ? 'Needs questions before it can be published' : `${plural(count, 'question')}, ready to publish`;
+};
+
 function DashboardContent() {
-  const router = useRouter();
   const { apiFetch } = useAdminApi();
-  const [stats, setStats] = useState({
-    questions: null,
-    exams: null,
-    loading: false,
-    error: null,
-    loaded: false,
-  });
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
 
-  const handleLoadStats = useCallback(async () => {
-    try {
-      setStats((prev) => ({ ...prev, loading: true, error: null }));
-
-      const [questionsRes, examsRes] = await Promise.all([
-        apiFetch('/api/question/all'),
-        apiFetch('/api/exam/all'),
-      ]);
-
-      setStats({
-        questions: questionsRes.data?.pagination?.totalItems ?? questionsRes.data?.data?.length ?? questionsRes.data?.length ?? 0,
-        exams: examsRes.data?.exams?.length || examsRes.data?.length || 0,
-        loading: false,
-        error: null,
-        loaded: true,
-      });
-    } catch (err) {
-      setStats((prev) => ({
-        ...prev,
-        loading: false,
-        error: err.message,
-      }));
-    }
-  }, [apiFetch]);
+  const [attempt, setAttempt] = useState(0); // bumped to retry
 
   useEffect(() => {
-    handleLoadStats();
-  }, [handleLoadStats]);
+    let cancelled = false;
+
+    Promise.all([
+      apiFetch('/api/question/all?limit=1'), // only the total is needed
+      apiFetch('/api/exam/all'),
+    ])
+      .then(([questionsRes, examsRes]) => {
+        if (cancelled) return;
+        setData({
+          questionCount: questionsRes.data?.pagination?.totalItems ?? 0,
+          exams: examsRes.data?.exams || [],
+        });
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [apiFetch, attempt]);
+
+  const retry = () => {
+    setError('');
+    setAttempt((n) => n + 1);
+  };
+
+  const exams = (data?.exams || []).map((exam) => ({ exam, phase: getExamPhase(exam) }));
+  const count = (phase) => exams.filter((e) => e.phase === phase).length;
+  const active = exams
+    .filter((e) => e.phase !== 'ENDED')
+    .sort((a, b) => PHASE_ORDER[a.phase] - PHASE_ORDER[b.phase] || new Date(a.exam.startTime) - new Date(b.exam.startTime));
 
   return (
-    <div className={styles.dashboardContainer}>
-      <div>
-        <h1>Welcome to Admin Dashboard</h1>
-        <p>Manage your online examination system</p>
-      </div>
+    <Page>
+      <PageHeader
+        title="Dashboard"
+        subtitle="Exams that are running, coming up, or still need work."
+        actions={
+          <>
+            <Link href="/drafts" className="btn btn-secondary"><Sparkles size={16} /> Extract with AI</Link>
+            <Link href="/questions/create" className="btn btn-secondary"><Plus size={16} /> New question</Link>
+            <Link href="/exams/create" className="btn btn-primary"><Plus size={16} /> New exam</Link>
+          </>
+        }
+      />
 
-      {stats.error && (
-        <div className={styles.errorMessage}>{stats.error}</div>
+      <Alert>{error}</Alert>
+
+      {data ? (
+        <>
+          <StatGrid
+            stats={[
+              { label: 'Live now', value: count('LIVE'), tone: 'green' },
+              { label: 'Upcoming', value: count('UPCOMING'), tone: 'blue' },
+              { label: 'Drafts', value: count('DRAFT'), tone: 'amber' },
+              { label: 'Questions in bank', value: data.questionCount.toLocaleString() },
+            ]}
+          />
+
+          {active.length === 0 ? (
+            <EmptyState
+              title="No active exams"
+              action={<Link href="/exams/create" className="btn btn-primary">Create an exam</Link>}
+            >
+              Live, upcoming and draft exams will show up here.
+            </EmptyState>
+          ) : (
+            <ul className={styles.examList}>
+              {active.map(({ exam, phase }) => (
+                <li key={exam.id}>
+                  <Link href={phase === 'LIVE' ? `/exams/${exam.id}/monitor` : `/exams/${exam.id}`}>
+                    <span className={styles.badgeCell}><ExamStatusBadge exam={exam} /></span>
+                    <span className={styles.examText}>
+                      <strong>{exam.title}</strong>
+                      <span>{describe(exam, phase)}</span>
+                    </span>
+                    {phase === 'LIVE' && <span className={styles.hint}>Open monitor</span>}
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      ) : error ? (
+        <button type="button" className="btn btn-secondary" style={{ justifySelf: 'start' }} onClick={retry}>Try again</button>
+      ) : (
+        <Loading label="Loading dashboard…" />
       )}
-
-      <div className={styles.statsGrid}>
-        <div className={styles.statCard}>
-          <div className={styles.statCardLabel}>Total Questions</div>
-          {!stats.loaded ? (
-            <button 
-              className={styles.loadButton}
-              onClick={handleLoadStats}
-              disabled={stats.loading}
-            >
-              {stats.loading ? 'Loading...' : 'Load Stats'}
-            </button>
-          ) : (
-            <p className={styles.statCardValue}>{stats.questions}</p>
-          )}
-        </div>
-
-        <div className={styles.statCard}>
-          <div className={styles.statCardLabel}>Total Exams</div>
-          {!stats.loaded ? (
-            <button 
-              className={styles.loadButton}
-              onClick={handleLoadStats}
-              disabled={stats.loading}
-            >
-              {stats.loading ? 'Loading...' : 'Load Stats'}
-            </button>
-          ) : (
-            <p className={styles.statCardValue}>{stats.exams}</p>
-          )}
-        </div>
-
-        <div className={styles.statCard}>
-          <div className={styles.statCardLabel}>System Status</div>
-          <p className={styles.statCardValue} style={{ color: '#75B06F', fontSize: '1.5rem' }}>
-            Active
-          </p>
-        </div>
-      </div>
-
-      <div className={styles.quickActionsSection}>
-        <h2 className={styles.sectionTitle}>Quick Actions</h2>
-        <div className={styles.actionButtons}>
-          <button
-            className={styles.actionButton}
-            onClick={() => router.push('/questions/create')}
-          >
-            <span>Create Question</span>
-          </button>
-          <button
-            className={styles.actionButton}
-            onClick={() => router.push('/exams/create')}
-          >
-            <span>Create Exam</span>
-          </button>
-          <button
-            className={styles.actionButton}
-            onClick={() => router.push('/questions')}
-          >
-            <span>View Questions</span>
-          </button>
-          <button
-            className={styles.actionButton}
-            onClick={() => router.push('/exams')}
-          >
-            <span>View Exams</span>
-          </button>
-        </div>
-      </div>
-    </div>
+    </Page>
   );
 }
 

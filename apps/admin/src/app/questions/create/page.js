@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useAdminApi } from '@/hooks/useAdminApi';
 import { ProtectedAdminRoute } from '@/components/admin/ProtectedAdminRoute';
 import { AdminLayout } from '@/components/admin/AdminLayout';
+import { Alert, Page, PageHeader } from '@/components/admin/ui';
 import { ImageUploader } from '@/components/admin/ImageUploader';
+import { humanize } from '@/lib/format';
 import styles from '../form.module.css';
 
 const QUESTION_TYPES = ['SINGLE_CORRECT', 'MULTIPLE_CORRECT', 'NUMERICAL'];
@@ -19,7 +21,7 @@ function QuestionFormContent() {
   const [error, setError] = useState('');
   const [formData, setFormData] = useState({
     statement: '',
-    questionType: '',
+    questionType: 'SINGLE_CORRECT',
     domain: '',
     difficulty: 'EASY',
     marks: '1',
@@ -107,33 +109,33 @@ function QuestionFormContent() {
 
     if (formData.questionType === 'SINGLE_CORRECT') {
       if (formData.options.length < 2) {
-        setError('At least 2 options are required for SINGLE_CORRECT questions');
+        setError('Add at least 2 options');
         return false;
       }
 
       if (formData.options.some((opt) => !opt.text.trim())) {
-        setError('All options must have text');
+        setError('Fill in or remove the empty options');
         return false;
       }
 
       const correctCount = formData.options.filter((opt) => opt.isCorrect).length;
       if (correctCount !== 1) {
-        setError('Exactly one option must be marked as correct for SINGLE_CORRECT questions');
+        setError('Mark one option as correct');
         return false;
       }
     } else if (formData.questionType === 'MULTIPLE_CORRECT') {
       if (formData.options.length < 2) {
-        setError('At least 2 options are required for MULTIPLE_CORRECT questions');
+        setError('Add at least 2 options');
         return false;
       }
 
       if (formData.options.some((opt) => !opt.text.trim())) {
-        setError('All options must have text');
+        setError('Fill in or remove the empty options');
         return false;
       }
 
       if (!formData.options.some((opt) => opt.isCorrect)) {
-        setError('At least one option must be marked as correct');
+        setError('Mark at least one option as correct');
         return false;
       }
     } else if (formData.questionType === 'NUMERICAL') {
@@ -193,31 +195,27 @@ function QuestionFormContent() {
   };
 
   return (
-    <div className={styles.formContainer}>
+    <Page narrow>
+      <PageHeader title="New question" backHref="/questions" backLabel="Question bank" />
+
       <div className={styles.formCard}>
-        <div className={styles.formHeader}>
-          <h1>Create Question</h1>
-          <p>Add a new question to the question bank</p>
-        </div>
-
-        {error && <div className={styles.errorAlert}>{error}</div>}
-
         <form onSubmit={handleSubmit}>
           <div className={styles.formSection}>
-            <h2 className={styles.sectionTitle}>Question Type</h2>
+            <h2 className={styles.sectionTitle}>Question type</h2>
             <div className={styles.typeToggle}>
               {QUESTION_TYPES.map((type) => (
                 <button
                   key={type}
                   type="button"
+                  aria-pressed={formData.questionType === type}
                   className={`${styles.typeOption} ${formData.questionType === type ? styles.active : ''
                     }`}
                   onClick={() => handleQuestionTypeChange(type)}
                 >
                   {type === 'SINGLE_CORRECT'
-                    ? 'Single Correct'
+                    ? 'Single correct'
                     : type === 'MULTIPLE_CORRECT'
-                      ? 'Multiple Correct'
+                      ? 'Multiple correct'
                       : 'Numerical'}
                 </button>
               ))}
@@ -225,10 +223,10 @@ function QuestionFormContent() {
           </div>
 
           <div className={styles.formSection}>
-            <h2 className={styles.sectionTitle}>Basic Information</h2>
+            <h2 className={styles.sectionTitle}>Question details</h2>
 
             <div className={styles.formGroup}>
-              <label htmlFor="statement">Question Statement *</label>
+              <label htmlFor="statement">Question *</label>
               <textarea
                 id="statement"
                 name="statement"
@@ -276,7 +274,7 @@ function QuestionFormContent() {
                 >
                   {DIFFICULTIES.map((d) => (
                     <option key={d} value={d}>
-                      {d}
+                      {humanize(d)}
                     </option>
                   ))}
                 </select>
@@ -299,7 +297,7 @@ function QuestionFormContent() {
               </div>
 
               <div className={styles.formGroup}>
-                <label htmlFor="negativeMarks">Negative Marks (positive value, e.g. 0.25)</label>
+                <label htmlFor="negativeMarks">Marks lost if wrong (e.g. 0.25)</label>
                 <input
                   id="negativeMarks"
                   name="negativeMarks"
@@ -322,6 +320,7 @@ function QuestionFormContent() {
                     <div className={styles.optionText}>
                       <input
                         type="text"
+                        aria-label={`Option ${index + 1}`}
                         placeholder={`Option ${index + 1}`}
                         value={option.text}
                         onChange={(e) =>
@@ -348,7 +347,7 @@ function QuestionFormContent() {
                     <div className={styles.optionButtons}>
                       <button
                         type="button"
-                        className={styles.removeButton}
+                        className="btn btn-danger-quiet btn-small"
                         onClick={() => removeOption(index)}
                         disabled={formData.options.length <= 2}
                       >
@@ -360,10 +359,10 @@ function QuestionFormContent() {
               </div>
               <button
                 type="button"
-                className={styles.addOptionButton}
+                className={`btn btn-secondary btn-small ${styles.addOption}`}
                 onClick={addOption}
               >
-                + Add Option
+                + Add option
               </button>
             </div>
           )}
@@ -377,6 +376,7 @@ function QuestionFormContent() {
                     <div className={styles.optionText}>
                       <input
                         type="text"
+                        aria-label={`Option ${index + 1}`}
                         placeholder={`Option ${index + 1}`}
                         value={option.text}
                         onChange={(e) =>
@@ -398,7 +398,7 @@ function QuestionFormContent() {
                     <div className={styles.optionButtons}>
                       <button
                         type="button"
-                        className={styles.removeButton}
+                        className="btn btn-danger-quiet btn-small"
                         onClick={() => removeOption(index)}
                         disabled={formData.options.length <= 2}
                       >
@@ -410,17 +410,17 @@ function QuestionFormContent() {
               </div>
               <button
                 type="button"
-                className={styles.addOptionButton}
+                className={`btn btn-secondary btn-small ${styles.addOption}`}
                 onClick={addOption}
               >
-                + Add Option
+                + Add option
               </button>
             </div>
           )}
 
           {formData.questionType === 'NUMERICAL' && (
             <div className={styles.formSection}>
-              <h2 className={styles.sectionTitle}>Numerical Answer</h2>
+              <h2 className={styles.sectionTitle}>Answer</h2>
               <div className={styles.formRow}>
                 <div className={styles.formGroup}>
                   <label htmlFor="numericalAnswer">Answer *</label>
@@ -457,25 +457,26 @@ function QuestionFormContent() {
           )}
 
           <div className={styles.formActions}>
-            <button
-              type="submit"
-              className={styles.submitButton}
-              disabled={loading}
-            >
-              {loading && <span className={styles.loadingSpinner}></span>}
-              {loading ? 'Creating...' : 'Create Question'}
-            </button>
+            {/* Next to the buttons, so it is visible wherever the form is scrolled */}
+            {error && <div className={styles.formError}><Alert>{error}</Alert></div>}
             <button
               type="button"
-              className={styles.cancelButton}
+              className="btn btn-secondary"
               onClick={() => router.push('/questions')}
             >
               Cancel
             </button>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={loading}
+            >
+              {loading ? 'Creating...' : 'Create question'}
+            </button>
           </div>
         </form>
       </div>
-    </div>
+    </Page>
   );
 }
 

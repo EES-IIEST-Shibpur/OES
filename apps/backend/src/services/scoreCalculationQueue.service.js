@@ -1,5 +1,5 @@
 import { Queue, Worker } from "bullmq";
-import { getBullMQConnectionOptions, isRedisInitialized } from "../config/redis.js";
+import { getBullMQConnectionOptions, isRedisInitialized, LOW_USAGE_WORKER_OPTIONS } from "../config/redis.js";
 import { calculateExamScore } from "./examScore.service.js";
 import { ExamAttempt } from "../modules/association/index.js";
 
@@ -71,6 +71,7 @@ export const initializeScoreQueue = async () => {
             },
             {
                 connection,
+                ...LOW_USAGE_WORKER_OPTIONS,
                 concurrency: 3, // Process up to 3 score calculations concurrently
             }
         );

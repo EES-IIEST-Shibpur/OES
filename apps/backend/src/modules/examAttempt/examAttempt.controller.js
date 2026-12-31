@@ -15,6 +15,7 @@ import { CACHE_KEYS, getOrSetCache } from "../../services/cache.service.js";
 import sequelize from "../../config/db.js";
 import { calculateExamScore } from "../../services/examScore.service.js";
 import { addScoreCalculationJob, isScoreQueueInitialized } from "../../services/scoreCalculationQueue.service.js";
+import { notifyAttemptStarted } from "../../cron/autoSubmitExamAttempts.cron.js";
 import { getHardEndTime } from "../../utils/examTime.util.js";
 import { getClientIp, getUserAgent, seededShuffle } from "../../utils/examSecurity.util.js";
 
@@ -204,6 +205,8 @@ export const startExam = async (req, res) => {
                 { transaction: t }
             );
         });
+
+        notifyAttemptStarted();
 
         return res.status(201).json({
             success: true,

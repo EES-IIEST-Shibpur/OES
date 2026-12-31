@@ -5,7 +5,7 @@ import { ImagePlus, X, Loader2 } from 'lucide-react';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000';
 
-export function ImageUploader({ imageUrls = [], onChange, disabled = false, label = 'Question Images (Optional)' }) {
+export function ImageUploader({ imageUrls = [], onChange, disabled = false, label = 'Images (optional)' }) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
 
@@ -71,6 +71,7 @@ export function ImageUploader({ imageUrls = [], onChange, disabled = false, labe
       {!disabled && (
         <label
           style={{
+            position: 'relative',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '0.45rem',
@@ -85,15 +86,15 @@ export function ImageUploader({ imageUrls = [], onChange, disabled = false, labe
             opacity: uploading ? 0.7 : 1,
           }}
         >
-          {uploading ? <Loader2 size={16} /> : <ImagePlus size={16} color="#75B06F" />}
-          <span>{uploading ? 'Uploading to Cloudinary...' : 'Upload Image(s)'}</span>
+          {uploading ? <Loader2 size={16} /> : <ImagePlus size={16} color="var(--action)" />}
+          <span>{uploading ? 'Uploading…' : 'Upload images'}</span>
           <input
             type="file"
             accept="image/*"
             multiple
             disabled={uploading}
             onChange={handleFiles}
-            style={{ display: 'none' }}
+            style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, border: 0, opacity: 0 }}
           />
         </label>
       )}

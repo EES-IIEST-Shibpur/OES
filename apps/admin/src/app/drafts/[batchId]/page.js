@@ -1,22 +1,19 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, Trash2, Save, Send } from 'lucide-react';
+import { CheckCircle2, Trash2, Save, Send } from 'lucide-react';
 import { useAdminApi } from '@/hooks/useAdminApi';
 import { ProtectedAdminRoute } from '@/components/admin/ProtectedAdminRoute';
 import { AdminLayout } from '@/components/admin/AdminLayout';
+import { Alert, Badge, Loading, Page, PageHeader, StatGrid } from '@/components/admin/ui';
+import { humanize } from '@/lib/format';
 import { ConfirmModal } from '@/components/admin/ConfirmModal';
 import { ImageUploader } from '@/components/admin/ImageUploader';
 import MathText from '@/components/MathText';
 
-const STATUS_BADGES = {
-  PENDING: { bg: '#fef3c7', color: '#92400e' },
-  MARKED_READY: { bg: '#dbeafe', color: '#1e40af' },
-  CONFIRMED: { bg: '#dcfce7', color: '#166534' },
-  DISCARDED: { bg: '#f3f4f6', color: '#6b7280' },
-};
+const STATUS_TONES = { PENDING: 'amber', MARKED_READY: 'blue', CONFIRMED: 'green' };
+const STATUS_LABELS = { PENDING: 'To review', MARKED_READY: 'Ready' };
 
 function DraftBatchReviewContent() {
   const params = useParams();
@@ -218,120 +215,76 @@ function DraftBatchReviewContent() {
   const discardedCount = drafts.filter((d) => d.status === 'DISCARDED').length;
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '1.5rem' }}>
-      <Link
-        href="/drafts"
-        style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#4b5563', textDecoration: 'none', fontSize: '0.9rem', marginBottom: '1rem' }}
-      >
-        <ArrowLeft size={16} /> Back to AI Question Drafts
-      </Link>
+    <Page>
+      <PageHeader
+        title={batch?.batchName || 'Draft batch'}
+        subtitle="Check each question and set its correct answer, then mark it ready. Add the ready ones to the question bank when you're done."
+        backHref="/drafts"
+        backLabel="AI drafts"
+        actions={
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setConfirmBatchOpen(true)}
+            disabled={readyCount === 0 || busyId === 'batch'}
+          >
+            <Send size={15} />
+            Confirm {readyCount} ready
+          </button>
+        }
+      />
+
+      <Alert floating>{error}</Alert>
+      <Alert type="success" floating>{error ? '' : success}</Alert>
 
       {loading ? (
-        <p style={{ color: '#6b7280' }}>Loading draft batch...</p>
+        <Loading label="Loading drafts…" />
       ) : (
         <>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
-            <div>
-              <h1 style={{ fontSize: '1.65rem', fontWeight: 700, color: '#111827' }}>
-                {batch?.batchName || 'Draft Batch'}
-              </h1>
-              <p style={{ fontSize: '0.875rem', color: '#6b7280', marginTop: '0.25rem' }}>
-                Review each AI-extracted question, mark the correct option(s), click <strong>Mark Ready</strong>, then confirm into the Question Bank.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setConfirmBatchOpen(true)}
-              disabled={readyCount === 0 || busyId === 'batch'}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-                padding: '0.65rem 1.2rem',
-                borderRadius: '0.5rem',
-                border: 'none',
-                background: readyCount > 0 ? '#111827' : '#d1d5db',
-                color: '#fff',
-                fontWeight: 600,
-                fontSize: '0.9rem',
-                cursor: readyCount > 0 ? 'pointer' : 'not-allowed',
-              }}
-            >
-              <Send size={15} />
-              Confirm {readyCount} Ready Draft{readyCount === 1 ? '' : 's'}
-            </button>
-          </div>
+          <StatGrid
+            stats={[
+              { label: 'To review', value: pendingCount, tone: 'amber' },
+              { label: 'Ready', value: readyCount, tone: 'blue' },
+              { label: 'Confirmed', value: confirmedCount, tone: 'green' },
+              { label: 'Discarded', value: discardedCount },
+            ]}
+          />
 
-          {/* Stats strip */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.75rem', marginBottom: '1.5rem' }}>
-            {[
-              { label: 'Total', value: drafts.length, color: '#111827' },
-              { label: 'Pending', value: pendingCount, color: '#b45309' },
-              { label: 'Ready', value: readyCount, color: '#1d4ed8' },
-              { label: 'Confirmed', value: confirmedCount, color: '#15803d' },
-              { label: 'Discarded', value: discardedCount, color: '#6b7280' },
-            ].map((item) => (
-              <div key={item.label} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: '0.6rem', padding: '0.8rem 1rem' }}>
-                <div style={{ fontSize: '0.78rem', color: '#6b7280' }}>{item.label}</div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 700, color: item.color }}>{item.value}</div>
-              </div>
-            ))}
-          </div>
-
-          {error && (
-            <div style={{ padding: '0.75rem 1rem', borderRadius: '0.5rem', background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', marginBottom: '1rem', fontSize: '0.9rem' }}>
-              {error}
-            </div>
-          )}
-          {success && (
-            <div style={{ padding: '0.75rem 1rem', borderRadius: '0.5rem', background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534', marginBottom: '1rem', fontSize: '0.9rem' }}>
-              {success}
-            </div>
-          )}
-
-          <div style={{ display: 'grid', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '1.25rem' }}>
             {drafts.map((draft, idx) => {
-              const badge = STATUS_BADGES[draft.status] || { bg: '#f3f4f6', color: '#374151' };
               const isLocked = draft.status === 'CONFIRMED' || draft.status === 'DISCARDED';
               const isBusy = busyId === draft.id;
 
               return (
                 <div
                   key={draft.id}
-                  style={{
-                    background: '#fff',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '0.75rem',
-                    padding: '1.25rem',
-                    opacity: draft.status === 'DISCARDED' ? 0.6 : 1,
-                  }}
+                  className="card"
+                  style={{ padding: '1.25rem', opacity: draft.status === 'DISCARDED' ? 0.6 : 1 }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', gap: '0.5rem', flexWrap: 'wrap' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <span style={{ fontWeight: 700, color: '#111827' }}>Draft #{idx + 1}</span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 600, padding: '0.15rem 0.55rem', borderRadius: '999px', background: badge.bg, color: badge.color }}>
-                        {draft.status}
-                      </span>
+                      <h2 className="section-title">Draft {idx + 1}</h2>
+                      <Badge tone={STATUS_TONES[draft.status]}>{STATUS_LABELS[draft.status] || humanize(draft.status)}</Badge>
                       {draft.predicted_confidence !== null && draft.predicted_confidence !== undefined && (
-                        <span style={{ fontSize: '0.75rem', color: '#4b5563', background: '#f3f4f6', padding: '0.15rem 0.5rem', borderRadius: '0.35rem' }}>
-                          AI Confidence: {Math.round(draft.predicted_confidence)}%
+                        <span style={{ fontSize: '0.83rem', color: 'var(--gray-600)' }}>
+                          AI confidence: {Math.round(draft.predicted_confidence)}%
                         </span>
                       )}
                     </div>
                   </div>
 
                   <div style={{ marginBottom: '0.75rem' }}>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#374151', marginBottom: '0.25rem' }}>Statement</label>
+                    <label className="field-label" htmlFor={`draft-1-${draft.id}`}>Question</label>
                     <textarea
+                      id={`draft-1-${draft.id}`}
                       rows={2}
                       disabled={isLocked}
                       value={draft.final_statement || ''}
                       onChange={(e) => updateLocalDraft(draft.id, 'final_statement', e.target.value)}
-                      style={{ width: '100%', padding: '0.55rem 0.7rem', borderRadius: '0.45rem', border: '1px solid #d1d5db', fontSize: '0.9rem', fontFamily: 'inherit' }}
                     />
                     {draft.final_statement && (
                       <div style={{ marginTop: '0.4rem', padding: '0.5rem 0.75rem', borderRadius: '0.4rem', background: '#f8fafc', border: '1px solid #e2e8f0', fontSize: '0.92rem', color: '#0f172a' }}>
-                        <span style={{ fontSize: '0.7rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', marginRight: '0.5rem' }}>Preview:</span>
+                        <span style={{ fontSize: '0.7rem', fontWeight: 600, color: '#64748b', marginRight: '0.5rem' }}>Preview</span>
                         <MathText text={draft.final_statement} />
                       </div>
                     )}
@@ -339,7 +292,7 @@ function DraftBatchReviewContent() {
                       <ImageUploader
                         imageUrls={draft.imageUrls || []}
                         disabled={isLocked}
-                        label="Diagram / Chart Images (Optional)"
+                        label="Images (optional)"
                         onChange={(urls) => updateLocalDraft(draft.id, 'imageUrls', urls)}
                       />
                     </div>
@@ -347,12 +300,12 @@ function DraftBatchReviewContent() {
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem', marginBottom: '0.9rem' }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#374151', marginBottom: '0.2rem' }}>Type</label>
+                      <label className="field-label" htmlFor={`draft-2-${draft.id}`}>Type</label>
                       <select
+                        id={`draft-2-${draft.id}`}
                         disabled={isLocked}
                         value={draft.final_questionType || 'SINGLE_CORRECT'}
                         onChange={(e) => updateLocalDraft(draft.id, 'final_questionType', e.target.value)}
-                        style={{ width: '100%', padding: '0.45rem', borderRadius: '0.4rem', border: '1px solid #d1d5db', background: '#fff', fontSize: '0.85rem' }}
                       >
                         <option value="SINGLE_CORRECT">Single Correct</option>
                         <option value="MULTIPLE_CORRECT">Multiple Correct</option>
@@ -360,50 +313,50 @@ function DraftBatchReviewContent() {
                       </select>
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#374151', marginBottom: '0.2rem' }}>Domain</label>
+                      <label className="field-label" htmlFor={`draft-3-${draft.id}`}>Domain</label>
                       <input
+                        id={`draft-3-${draft.id}`}
                         disabled={isLocked}
                         type="text"
                         value={draft.final_domain || ''}
                         onChange={(e) => updateLocalDraft(draft.id, 'final_domain', e.target.value)}
-                        style={{ width: '100%', padding: '0.45rem', borderRadius: '0.4rem', border: '1px solid #d1d5db', fontSize: '0.85rem' }}
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#374151', marginBottom: '0.2rem' }}>Difficulty</label>
+                      <label className="field-label" htmlFor={`draft-4-${draft.id}`}>Difficulty</label>
                       <select
+                        id={`draft-4-${draft.id}`}
                         disabled={isLocked}
                         value={draft.final_difficulty || 'MEDIUM'}
                         onChange={(e) => updateLocalDraft(draft.id, 'final_difficulty', e.target.value)}
-                        style={{ width: '100%', padding: '0.45rem', borderRadius: '0.4rem', border: '1px solid #d1d5db', background: '#fff', fontSize: '0.85rem' }}
                       >
-                        <option value="EASY">EASY</option>
-                        <option value="MEDIUM">MEDIUM</option>
-                        <option value="HARD">HARD</option>
+                        <option value="EASY">Easy</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HARD">Hard</option>
                       </select>
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#374151', marginBottom: '0.2rem' }}>Marks</label>
+                      <label className="field-label" htmlFor={`draft-5-${draft.id}`}>Marks</label>
                       <input
+                        id={`draft-5-${draft.id}`}
                         disabled={isLocked}
                         type="number"
                         step="1"
                         min="1"
                         value={draft.final_marks ?? 1}
                         onChange={(e) => updateLocalDraft(draft.id, 'final_marks', e.target.value)}
-                        style={{ width: '100%', padding: '0.45rem', borderRadius: '0.4rem', border: '1px solid #d1d5db', fontSize: '0.85rem' }}
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#374151', marginBottom: '0.2rem' }}>Negative Marks</label>
+                      <label className="field-label" htmlFor={`draft-6-${draft.id}`}>Marks lost if wrong</label>
                       <input
+                        id={`draft-6-${draft.id}`}
                         disabled={isLocked}
                         type="number"
                         step="any"
                         min="0"
                         value={draft.final_negativeMarks ?? 0}
                         onChange={(e) => updateLocalDraft(draft.id, 'final_negativeMarks', e.target.value)}
-                        style={{ width: '100%', padding: '0.45rem', borderRadius: '0.4rem', border: '1px solid #d1d5db', fontSize: '0.85rem' }}
                       />
                     </div>
                   </div>
@@ -411,14 +364,11 @@ function DraftBatchReviewContent() {
                   {draft.final_questionType === 'NUMERICAL' && (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
                       {[
-                        { field: 'final_numericalAnswer', label: 'Correct Answer *', value: draft.final_numericalAnswer ?? '' },
+                        { field: 'final_numericalAnswer', label: 'Correct answer *', value: draft.final_numericalAnswer ?? '' },
                         { field: 'final_tolerance', label: 'Tolerance (+/-)', value: draft.final_tolerance ?? 0, min: '0' },
                       ].map(({ field, label, value, min }) => (
                         <div key={field}>
-                          <label
-                            htmlFor={`${field}-${draft.id}`}
-                            style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#374151', marginBottom: '0.2rem' }}
-                          >
+                          <label className="field-label" htmlFor={`${field}-${draft.id}`}>
                             {label}
                           </label>
                           <input
@@ -429,7 +379,6 @@ function DraftBatchReviewContent() {
                             min={min}
                             value={value}
                             onChange={(e) => updateLocalDraft(draft.id, field, e.target.value)}
-                            style={{ width: '100%', padding: '0.45rem', borderRadius: '0.4rem', border: '1px solid #d1d5db', fontSize: '0.85rem' }}
                           />
                         </div>
                       ))}
@@ -438,16 +387,17 @@ function DraftBatchReviewContent() {
 
                   {draft.final_questionType !== 'NUMERICAL' && (draft.options || []).length > 0 && (
                     <div style={{ display: 'grid', gap: '0.45rem', marginBottom: '1rem' }}>
-                      <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#374151' }}>Options (mark correct answer)</label>
+                      <span className="field-label" style={{ margin: 0 }}>Options (select the correct {draft.final_questionType === 'SINGLE_CORRECT' ? 'one' : 'ones'})</span>
                       {draft.options.map((opt) => (
                         <div key={opt.id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                           <input
                             type={draft.final_questionType === 'SINGLE_CORRECT' ? 'radio' : 'checkbox'}
                             name={`correct-${draft.id}`}
+                            aria-label={`Mark "${opt.final_text || 'option'}" as correct`}
                             disabled={isLocked}
                             checked={Boolean(opt.final_isCorrect)}
                             onChange={(e) => updateLocalOption(draft, opt.id, 'final_isCorrect', e.target.checked)}
-                            style={{ accentColor: '#75B06F', width: '16px', height: '16px' }}
+                            style={{ width: '18px', height: '18px' }}
                           />
                           <div style={{ flex: 1 }}>
                             <input
@@ -455,14 +405,8 @@ function DraftBatchReviewContent() {
                               disabled={isLocked}
                               value={opt.final_text || ''}
                               onChange={(e) => updateLocalOption(draft, opt.id, 'final_text', e.target.value)}
-                              style={{
-                                width: '100%',
-                                padding: '0.4rem 0.65rem',
-                                borderRadius: '0.4rem',
-                                border: opt.final_isCorrect ? '1.5px solid #75B06F' : '1px solid #d1d5db',
-                                background: opt.final_isCorrect ? '#f0fdf4' : '#fff',
-                                fontSize: '0.875rem',
-                              }}
+                              aria-label="Option text"
+                              style={opt.final_isCorrect ? { borderColor: 'var(--action)', background: 'var(--color-primary-light)' } : undefined}
                             />
                             {opt.final_text && opt.final_text.includes('$') && (
                               <div style={{ fontSize: '0.85rem', color: '#0f172a', marginTop: '0.2rem', paddingLeft: '0.25rem' }}>
@@ -481,23 +425,24 @@ function DraftBatchReviewContent() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => saveDraft(draft)}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '0.45rem', border: '1px solid #d1d5db', background: '#fff', color: '#374151', fontSize: '0.85rem', fontWeight: 500, cursor: 'pointer' }}
+                        className="btn btn-secondary btn-small"
                       >
-                        <Save size={14} /> Save Draft
+                        <Save size={14} /> Save
                       </button>
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => markReady(draft)}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '0.45rem', border: 'none', background: '#75B06F', color: '#fff', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}
+                        className="btn btn-primary btn-small"
                       >
-                        <CheckCircle2 size={14} /> Save &amp; Mark Ready
+                        <CheckCircle2 size={14} /> Save and mark ready
                       </button>
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => setConfirmDiscardId(draft.id)}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '0.45rem', border: '1px solid #fecaca', background: '#fef2f2', color: '#b91c1c', fontSize: '0.85rem', fontWeight: 500, cursor: 'pointer', marginLeft: 'auto' }}
+                        className="btn btn-danger-quiet btn-small"
+                        style={{ marginLeft: 'auto' }}
                       >
                         <Trash2 size={14} /> Discard
                       </button>
@@ -512,8 +457,8 @@ function DraftBatchReviewContent() {
 
       <ConfirmModal
         isOpen={Boolean(confirmDiscardId)}
-        title="Discard Draft"
-        message="Are you sure you want to discard this draft question?"
+        title="Discard this draft?"
+        message="It won't be added to the question bank."
         confirmLabel="Discard"
         variant="danger"
         isProcessing={busyId === confirmDiscardId}
@@ -523,15 +468,15 @@ function DraftBatchReviewContent() {
 
       <ConfirmModal
         isOpen={confirmBatchOpen}
-        title="Confirm Ready Drafts"
-        message={`Promote ${readyCount} ready draft question${readyCount === 1 ? '' : 's'} into the production Question Bank?`}
-        confirmLabel="Confirm & Import"
+        title="Add to the question bank?"
+        message={`${readyCount} ready question${readyCount === 1 ? '' : 's'} will be added.`}
+        confirmLabel="Add questions"
         variant="primary"
         isProcessing={busyId === 'batch'}
         onConfirm={handleConfirmBatch}
         onCancel={() => setConfirmBatchOpen(false)}
       />
-    </div>
+    </Page>
   );
 }
 

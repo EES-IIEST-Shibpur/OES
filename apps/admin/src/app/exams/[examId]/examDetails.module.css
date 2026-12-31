@@ -1,315 +1,88 @@
-.examDetailsContainer {
-  max-width: 1000px;
-  margin: 0 auto;
-  display: grid;
-  gap: 2rem;
-}
-
-.detailsCard {
-  background-color: white;
-  border-radius: 8px;
-  padding: 2rem;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-.cardHeader {
-  margin-bottom: 2rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 2px solid #e5e7eb;
-}
-
-.cardHeader h1 {
-  margin: 0 0 0.5rem 0;
-  font-size: 1.875rem;
-  color: #111827;
-}
-
-.cardHeader p {
-  margin: 0;
-  color: #6b7280;
-  font-size: 0.95rem;
-}
-
-.examInfo {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  margin-bottom: 2rem;
-}
-
-.infoGroup {
+.steps {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.infoLabel {
-  font-weight: 600;
-  color: #374151;
-  font-size: 0.95rem;
-}
-
-.infoValue {
-  color: #6b7280;
-  font-size: 1rem;
-  padding: 0.75rem;
-  background-color: #f9fafb;
-  border-radius: 6px;
-  border-left: 3px solid #75B06F;
-  padding-left: 1rem;
-}
-
-.statusBadge {
-  display: inline-block;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  width: fit-content;
-}
-
-.statusPublished {
-  background-color: #dcfce7;
-  color: #166534;
-  border: 1px solid #86efac;
-}
-
-.statusDraft {
-  background-color: #f0fdf4;
-  color: #166534;
-  border: 1px solid #93c5fd;
-}
-
-.statusClosed {
-  background-color: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fca5a5;
-}
-
-.questionsSection {
-  margin-top: 2rem;
-}
-
-.sectionTitle {
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin-bottom: 1.5rem;
-  color: #374151;
-  padding-bottom: 1rem;
-  border-bottom: 2px solid #e5e7eb;
-}
-
-.questionsTable {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.questionsTable th {
-  background-color: #f3f4f6;
-  padding: 1rem;
-  text-align: left;
-  font-weight: 600;
-  border-bottom: 2px solid #e5e7eb;
-  color: #374151;
-  font-size: 0.95rem;
-}
-
-.questionsTable td {
-  padding: 1rem;
-  border-bottom: 1px solid #e5e7eb;
-  color: #374151;
-}
-
-.questionsTable tbody tr:hover {
-  background-color: #f9fafb;
-}
-
-.questionType {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: #f0fdf4;
-  color: #166534;
-  border-radius: 4px;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.difficulty {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 4px;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.difficulty.easy {
-  background-color: #dcfce7;
-  color: #166534;
-}
-
-.difficulty.medium {
-  background-color: #fed7aa;
-  color: #b45309;
-}
-
-.difficulty.hard {
-  background-color: #fee2e2;
-  color: #991b1b;
-}
-
-.removeQuestionButton {
-  padding: 0.5rem 1rem;
-  background-color: #dc2626;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-  transition: all 0.3s ease;
-  font-size: 0.875rem;
-}
-
-.removeQuestionButton:hover {
-  background-color: #991b1b;
-}
-
-.emptyQuestions {
-  text-align: center;
-  padding: 2rem;
-  color: #6b7280;
-  background-color: #f9fafb;
-  border-radius: 6px;
-  border: 1px dashed #d1d5db;
-}
-
-.actionButtons {
-  display: flex;
-  gap: 1rem;
-  margin-top: 2rem;
-  padding-top: 2rem;
-  border-top: 2px solid #e5e7eb;
   flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.actionButton {
-  padding: 0.875rem 1.5rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  font-size: 1rem;
-}
-
-.editButton {
-  background-color: #f59e0b;
-  color: white;
-}
-
-.editButton:hover:not(:disabled) {
-  background-color: #d97706;
-}
-
-.editButton:disabled {
-  background-color: #d1d5db;
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.addQuestionsButton {
-  background-color: #75B06F;
-  color: white;
-}
-
-.addQuestionsButton:hover {
-  background-color: #5a9454;
-}
-
-.publishButton {
-  background-color: #75B06F;
-  color: white;
-}
-
-.publishButton:hover:not(:disabled) {
-  background-color: #5a9454;
-}
-
-.publishButton:disabled {
-  background-color: #d1d5db;
-  cursor: not-allowed;
-}
-
-.backButton {
-  background-color: #e5e7eb;
-  color: #374151;
-}
-
-.backButton:hover {
-  background-color: #d1d5db;
-}
-
-.loadingContainer {
+.steps li {
   display: flex;
-  justify-content: center;
   align-items: center;
-  padding: 3rem;
-  background-color: white;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
+  gap: 0.5rem;
+  color: var(--gray-500);
+  font-size: 0.9rem;
 }
 
-.loadingSpinner {
-  display: inline-block;
-  width: 40px;
-  height: 40px;
-  border: 4px solid #e5e7eb;
-  border-top-color: #75B06F;
+.stepMark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--gray-300);
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+.steps .done {
+  color: var(--color-primary-text);
 }
 
-.errorAlert {
-  background-color: #fee2e2;
-  border: 1px solid #fca5a5;
-  color: #991b1b;
-  padding: 1rem;
-  border-radius: 8px;
-  margin-bottom: 1.5rem;
+.done .stepMark {
+  background: #dcfce7;
+  border-color: #dcfce7;
 }
 
-.successAlert {
-  background-color: #dcfce7;
-  border: 1px solid #86efac;
-  color: #166534;
-  padding: 1rem;
-  border-radius: 8px;
-  margin-bottom: 1.5rem;
+.steps .current {
+  color: var(--gray-900);
+  font-weight: 600;
 }
 
-@media (max-width: 768px) {
-  .examInfo {
-    grid-template-columns: 1fr;
-  }
+.current .stepMark {
+  background: var(--action);
+  border-color: var(--action);
+  color: #ffffff;
+}
 
-  .actionButtons {
-    flex-direction: column;
-  }
+.info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+}
 
-  .actionButton {
-    width: 100%;
-  }
+.info dt {
+  color: var(--gray-600);
+  font-size: 0.83rem;
+}
 
-  .questionsTable {
-    font-size: 0.875rem;
-  }
+.info dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
 
-  .questionsTable th,
-  .questionsTable td {
-    padding: 0.75rem;
-  }
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.statement {
+  min-width: 260px;
+  line-height: 1.5;
+}
+
+.table td:first-child {
+  color: var(--gray-500);
+}
+
+@media (max-width: 600px) {
+  .info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

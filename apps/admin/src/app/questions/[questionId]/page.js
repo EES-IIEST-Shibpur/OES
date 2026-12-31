@@ -6,8 +6,10 @@ import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAdminApi } from '@/hooks/useAdminApi';
 import { ProtectedAdminRoute } from '@/components/admin/ProtectedAdminRoute';
 import { AdminLayout } from '@/components/admin/AdminLayout';
+import { Alert, Loading, Page, PageHeader } from '@/components/admin/ui';
 import { ImageUploader } from '@/components/admin/ImageUploader';
 import { ReferenceBadge } from '@/components/admin/ReferenceBadge';
+import { humanize } from '@/lib/format';
 import styles from '../form.module.css';
 
 const QUESTION_TYPES = ['SINGLE_CORRECT', 'MULTIPLE_CORRECT', 'NUMERICAL'];
@@ -128,18 +130,18 @@ function EditQuestionContent() {
       }
 
       if (formData.options.some((opt) => !opt.text.trim())) {
-        setError('All options must have text');
+        setError('Fill in or remove the empty options');
         return false;
       }
 
       const correctCount = formData.options.filter((opt) => opt.isCorrect).length;
       if (correctCount === 0) {
-        setError('At least one option must be marked as correct');
+        setError('Mark at least one option as correct');
         return false;
       }
 
       if (formData.questionType === 'SINGLE_CORRECT' && correctCount > 1) {
-        setError('Only one option can be marked as correct for SINGLE_CORRECT questions');
+        setError('Mark only one option as correct');
         return false;
       }
     } else if (formData.questionType === 'NUMERICAL') {
@@ -194,40 +196,16 @@ function EditQuestionContent() {
     }
   };
 
-  if (loading) {
-    return (
-      <div style={{ textAlign: 'center', padding: '2rem' }}>
-        <div style={{
-          display: 'inline-block',
-          width: '40px',
-          height: '40px',
-          border: '4px solid #e5e7eb',
-          borderTop: '4px solid #75B06F',
-          borderRadius: '50%',
-          animation: 'spin 0.8s linear infinite',
-        }}></div>
-        <p style={{ marginTop: '1rem', color: '#6b7280' }}>Loading question...</p>
-        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-      </div>
-    );
-  }
+  if (loading) return <Loading label="Loading question…" />;
 
   return (
-    <div className={styles.formContainer}>
+    <Page narrow>
+      <PageHeader title="Edit question" referenceNo={referenceNo} backHref="/questions" backLabel="Question bank" />
+
       <div className={styles.formCard}>
-        <div className={styles.formHeader}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <h1>Edit Question</h1>
-            {referenceNo && <ReferenceBadge value={referenceNo} />}
-          </div>
-          <p>Update the question details</p>
-        </div>
-
-        {error && <div className={styles.errorAlert}>{error}</div>}
-
         <form onSubmit={handleSubmit}>
           <div className={styles.formSection}>
-            <h2 className={styles.sectionTitle}>Question Type (Immutable)</h2>
+            <h2 className={styles.sectionTitle}>Question type (can&apos;t be changed)</h2>
             <div className={styles.typeToggle}>
               {QUESTION_TYPES.map((type) => (
                 <button
@@ -235,14 +213,15 @@ function EditQuestionContent() {
                   type="button"
                   disabled
                   title="Question type cannot be changed after creation"
+                  aria-pressed={formData.questionType === type}
                   className={`${styles.typeOption} ${formData.questionType === type ? styles.active : ''
                     }`}
                   style={{ cursor: 'not-allowed', opacity: formData.questionType === type ? 1 : 0.45 }}
                 >
                   {type === 'SINGLE_CORRECT'
-                    ? 'Single Correct'
+                    ? 'Single correct'
                     : type === 'MULTIPLE_CORRECT'
-                      ? 'Multiple Correct'
+                      ? 'Multiple correct'
                       : 'Numerical'}
                 </button>
               ))}
@@ -250,10 +229,10 @@ function EditQuestionContent() {
           </div>
 
           <div className={styles.formSection}>
-            <h2 className={styles.sectionTitle}>Basic Information</h2>
+            <h2 className={styles.sectionTitle}>Question details</h2>
 
             <div className={styles.formGroup}>
-              <label htmlFor="statement">Question Statement *</label>
+              <label htmlFor="statement">Question *</label>
               <textarea
                 id="statement"
                 name="statement"
@@ -295,7 +274,7 @@ function EditQuestionContent() {
                 >
                   {DIFFICULTIES.map((d) => (
                     <option key={d} value={d}>
-                      {d}
+                      {humanize(d)}
                     </option>
                   ))}
                 </select>
@@ -304,7 +283,7 @@ function EditQuestionContent() {
 
             <div className={styles.formRow}>
               <div className={styles.formGroup}>
-                <label htmlFor="marks">Marks * (exams that already include this question keep their marks)</label>
+                <label htmlFor="marks">Marks *</label>
                 <input
                   id="marks"
                   name="marks"
@@ -313,12 +292,14 @@ function EditQuestionContent() {
                   step="1"
                   value={formData.marks}
                   onChange={handleInputChange}
+                  aria-describedby="marks-hint"
                   required
                 />
+                <p id="marks-hint" className={styles.hint}>Exams that already use this question keep their current marks.</p>
               </div>
 
               <div className={styles.formGroup}>
-                <label htmlFor="negativeMarks">Negative Marks (positive value, e.g. 0.25)</label>
+                <label htmlFor="negativeMarks">Marks lost if wrong (e.g. 0.25)</label>
                 <input
                   id="negativeMarks"
                   name="negativeMarks"
@@ -341,6 +322,7 @@ function EditQuestionContent() {
                     <div className={styles.optionText}>
                       <input
                         type="text"
+                        aria-label={`Option ${index + 1}`}
                         placeholder={`Option ${index + 1}`}
                         value={option.text}
                         onChange={(e) =>
@@ -363,7 +345,7 @@ function EditQuestionContent() {
                     <div className={styles.optionButtons}>
                       <button
                         type="button"
-                        className={styles.removeButton}
+                        className="btn btn-danger-quiet btn-small"
                         onClick={() => removeOption(index)}
                         disabled={formData.options.length <= 2}
                       >
@@ -375,17 +357,17 @@ function EditQuestionContent() {
               </div>
               <button
                 type="button"
-                className={styles.addOptionButton}
+                className={`btn btn-secondary btn-small ${styles.addOption}`}
                 onClick={addOption}
               >
-                + Add Option
+                + Add option
               </button>
             </div>
           )}
 
           {formData.questionType === 'NUMERICAL' && (
             <div className={styles.formSection}>
-              <h2 className={styles.sectionTitle}>Numerical Answer</h2>
+              <h2 className={styles.sectionTitle}>Answer</h2>
               <div className={styles.formGroup}>
                 <label htmlFor="numericalAnswer">Answer *</label>
                 <input
@@ -419,25 +401,26 @@ function EditQuestionContent() {
           )}
 
           <div className={styles.formActions}>
-            <button
-              type="submit"
-              className={styles.submitButton}
-              disabled={submitting}
-            >
-              {submitting && <span className={styles.loadingSpinner}></span>}
-              {submitting ? 'Updating...' : 'Update Question'}
-            </button>
+            {/* Next to the buttons, so it is visible wherever the form is scrolled */}
+            {error && <div className={styles.formError}><Alert>{error}</Alert></div>}
             <button
               type="button"
-              className={styles.cancelButton}
+              className="btn btn-secondary"
               onClick={() => router.push('/questions')}
             >
               Cancel
             </button>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={submitting}
+            >
+              {submitting ? 'Updating...' : 'Save changes'}
+            </button>
           </div>
         </form>
       </div>
-    </div>
+    </Page>
   );
 }
 

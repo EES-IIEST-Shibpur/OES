@@ -1,31 +1,32 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
+import { ChevronDown } from 'lucide-react';
 import { useAdminApi } from '@/hooks/useAdminApi';
 import { ProtectedAdminRoute } from '@/components/admin/ProtectedAdminRoute';
 import { AdminLayout } from '@/components/admin/AdminLayout';
-import { ReferenceBadge } from '@/components/admin/ReferenceBadge';
+import { Alert, Badge, EmptyState, Loading, Page, PageHeader, StatGrid } from '@/components/admin/ui';
+import { humanize, plural } from '@/lib/format';
 
 const TYPE_META = {
-  TAB_SWITCH: { label: 'Tab Switch', bg: '#fef3c7', color: '#92400e' },
-  WINDOW_BLUR: { label: 'Window Blur', bg: '#fef3c7', color: '#92400e' },
-  FULLSCREEN_EXIT: { label: 'Fullscreen Exit', bg: '#fee2e2', color: '#991b1b' },
-  COPY_ATTEMPT: { label: 'Copy Attempt', bg: '#ffedd5', color: '#9a3412' },
-  PASTE_ATTEMPT: { label: 'Paste Attempt', bg: '#ffedd5', color: '#9a3412' },
-  CUT_ATTEMPT: { label: 'Cut Attempt', bg: '#ffedd5', color: '#9a3412' },
-  RIGHT_CLICK: { label: 'Right Click', bg: '#f3f4f6', color: '#374151' },
-  DEVTOOLS_SHORTCUT: { label: 'DevTools / Shortcut', bg: '#fee2e2', color: '#991b1b' },
-  PRINT_SCREEN: { label: 'PrintScreen', bg: '#fee2e2', color: '#991b1b' },
-  MULTI_TAB: { label: 'Multiple Tabs', bg: '#fee2e2', color: '#991b1b' },
-  SESSION_MISMATCH: { label: 'Session Mismatch', bg: '#fecaca', color: '#7f1d1d' },
+  TAB_SWITCH: { label: 'Switched tab', bg: '#fef3c7', color: '#92400e' },
+  WINDOW_BLUR: { label: 'Left window', bg: '#fef3c7', color: '#92400e' },
+  FULLSCREEN_EXIT: { label: 'Left fullscreen', bg: '#fee2e2', color: '#991b1b' },
+  COPY_ATTEMPT: { label: 'Tried to copy', bg: '#ffedd5', color: '#9a3412' },
+  PASTE_ATTEMPT: { label: 'Tried to paste', bg: '#ffedd5', color: '#9a3412' },
+  CUT_ATTEMPT: { label: 'Tried to cut', bg: '#ffedd5', color: '#9a3412' },
+  RIGHT_CLICK: { label: 'Right click', bg: '#f3f4f6', color: '#374151' },
+  DEVTOOLS_SHORTCUT: { label: 'Developer tools or shortcut', bg: '#fee2e2', color: '#991b1b' },
+  PRINT_SCREEN: { label: 'Print screen', bg: '#fee2e2', color: '#991b1b' },
+  MULTI_TAB: { label: 'Multiple tabs', bg: '#fee2e2', color: '#991b1b' },
+  SESSION_MISMATCH: { label: 'Different session', bg: '#fecaca', color: '#7f1d1d' },
   IP_CHANGE: { label: 'IP Changed', bg: '#e0e7ff', color: '#3730a3' },
-  USER_AGENT_CHANGE: { label: 'Browser/Device Changed', bg: '#e0e7ff', color: '#3730a3' },
+  USER_AGENT_CHANGE: { label: 'Device changed', bg: '#e0e7ff', color: '#3730a3' },
   OTHER: { label: 'Other', bg: '#f3f4f6', color: '#374151' },
 };
 
 function ViolationsContent() {
-  const router = useRouter();
   const params = useParams();
   const { apiFetch } = useAdminApi();
 
@@ -89,110 +90,45 @@ function ViolationsContent() {
     }
   };
 
-  if (loading) {
-    return (
-      <div style={{ padding: '3rem', textAlign: 'center', color: '#6b7280' }}>
-        Loading violation logs...
-      </div>
-    );
-  }
+  if (loading) return <Loading label="Loading violations…" />;
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '1.5rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-            <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#111827', margin: 0 }}>
-              Integrity &amp; Violation Logs
-            </h1>
-            {exam?.referenceNo && <ReferenceBadge value={exam.referenceNo} />}
-          </div>
-          {exam?.title && (
-            <p style={{ color: '#6b7280', fontSize: '0.9rem', margin: '0.25rem 0 0' }}>
-              {exam.title}
-            </p>
-          )}
-        </div>
-        <button
-          onClick={() => router.push(`/exams/${params.examId}`)}
-          style={{
-            padding: '0.55rem 1rem',
-            borderRadius: '8px',
-            border: '1px solid #d1d5db',
-            background: '#ffffff',
-            color: '#374151',
-            fontWeight: 500,
-            cursor: 'pointer',
-          }}
-        >
-          ← Back to Exam
-        </button>
-      </div>
+    <Page>
+      <PageHeader
+        title="Violations"
+        subtitle={exam?.title}
+        referenceNo={exam?.referenceNo}
+        backHref={`/exams/${params.examId}`}
+        backLabel="Back to exam"
+      />
 
-      {error && (
-        <div style={{ padding: '0.85rem 1rem', background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', borderRadius: '8px', marginBottom: '1rem' }}>
-          {error}
-        </div>
-      )}
+      <Alert>{error}</Alert>
 
-      {/* Summary Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
-        {[
-          { label: 'Flagged Attempts', value: flaggedAttempts.length, color: '#b45309', bg: '#fffbeb', border: '#fde68a' },
-          { label: 'Total Recorded Events', value: totalViolationEvents, color: '#991b1b', bg: '#fef2f2', border: '#fecaca' },
-          { label: 'Auto-Submitted', value: autoSubmittedCount, color: '#3730a3', bg: '#eef2ff', border: '#c7d2fe' },
-        ].map((card) => (
-          <div
-            key={card.label}
-            style={{
-              background: card.bg,
-              border: `1px solid ${card.border}`,
-              borderRadius: '10px',
-              padding: '1rem 1.25rem',
-            }}
-          >
-            <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#4b5563', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              {card.label}
-            </div>
-            <div style={{ fontSize: '1.65rem', fontWeight: 700, color: card.color, marginTop: '0.2rem' }}>
-              {card.value}
-            </div>
-          </div>
-        ))}
-      </div>
+      <StatGrid
+        stats={[
+          { label: 'Flagged attempts', value: flaggedAttempts.length, tone: 'amber' },
+          { label: 'Recorded events', value: totalViolationEvents, tone: 'red' },
+          { label: 'Auto-submitted', value: autoSubmittedCount },
+        ]}
+      />
 
-      {/* Search */}
       {flaggedAttempts.length > 0 && (
-        <div style={{ marginBottom: '1rem' }}>
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter by candidate name, email, or enrollment no..."
-            style={{
-              width: '100%',
-              maxWidth: '420px',
-              padding: '0.6rem 0.9rem',
-              border: '1px solid #d1d5db',
-              borderRadius: '8px',
-              fontSize: '0.9rem',
-            }}
-          />
-        </div>
+        <input
+          type="search"
+          aria-label="Search candidates"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search name, email or enrollment no."
+          style={{ maxWidth: '360px' }}
+        />
       )}
 
-      {/* List */}
       {filtered.length === 0 ? (
-        <div style={{ background: '#ffffff', border: '1px dashed #d1d5db', borderRadius: '12px', padding: '3rem 1.5rem', textAlign: 'center', color: '#6b7280' }}>
-          <div style={{ fontSize: '1.05rem', fontWeight: 600, color: '#374151', marginBottom: '0.35rem' }}>
-            {flaggedAttempts.length === 0 ? 'No flagged attempts yet' : 'No matching candidates'}
-          </div>
-          <p style={{ fontSize: '0.88rem', margin: 0 }}>
-            {flaggedAttempts.length === 0
-              ? 'All attempts for this exam are clean so far.'
-              : 'Try a different search query.'}
-          </p>
-        </div>
+        !error && (
+          <EmptyState title={flaggedAttempts.length === 0 ? 'No flagged attempts' : 'No matching candidates'}>
+            {flaggedAttempts.length === 0 ? 'Nothing suspicious has been recorded for this exam.' : 'Try a different search.'}
+          </EmptyState>
+        )
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
           {filtered.map((attempt) => {
@@ -214,6 +150,7 @@ function ViolationsContent() {
               >
                 <button
                   type="button"
+                  aria-expanded={isOpen}
                   onClick={() => setExpandedId(isOpen ? null : attempt.id)}
                   style={{
                     width: '100%',
@@ -240,40 +177,25 @@ function ViolationsContent() {
                     </div>
                     <div style={{ fontSize: '0.83rem', color: '#6b7280', marginTop: '0.15rem' }}>
                       {user.email || 'No email'}
-                      {profile.department ? ` • ${profile.department}` : ''}
-                      {ipChanged ? ` • IP changed: ${attempt.startIp} → ${attempt.lastIp}` : attempt.startIp ? ` • IP: ${attempt.startIp}` : ''}
-                      {uaChanged ? ' • Browser/Device changed' : ''}
+                      {profile.department ? ` · ${profile.department}` : ''}
+                      {ipChanged ? ` · IP changed: ${attempt.startIp} → ${attempt.lastIp}` : attempt.startIp ? ` · IP: ${attempt.startIp}` : ''}
+                      {uaChanged ? ' · Browser/Device changed' : ''}
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                    <span
-                      style={{
-                        fontSize: '0.76rem',
-                        fontWeight: 700,
-                        padding: '0.25rem 0.6rem',
-                        borderRadius: '999px',
-                        background: attempt.status === 'AUTO_SUBMITTED' ? '#fee2e2' : '#f3f4f6',
-                        color: attempt.status === 'AUTO_SUBMITTED' ? '#991b1b' : '#374151',
-                      }}
-                    >
-                      {attempt.status}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '0.76rem',
-                        fontWeight: 700,
-                        padding: '0.25rem 0.6rem',
-                        borderRadius: '999px',
-                        background: '#fef3c7',
-                        color: '#92400e',
-                      }}
-                    >
-                      {attempt.violationCount || 0} warning{(attempt.violationCount || 0) === 1 ? '' : 's'}
-                    </span>
-                    <span style={{ fontSize: '0.8rem', color: '#6b7280' }}>
-                      {isOpen ? '▲' : '▼'}
-                    </span>
+                    <Badge tone={attempt.status === 'DISQUALIFIED' ? 'red' : attempt.status === 'AUTO_SUBMITTED' ? 'amber' : 'neutral'}>
+                      {humanize(attempt.status)}
+                    </Badge>
+                    <Badge tone={(attempt.violationCount || 0) >= 3 ? 'red' : 'amber'}>
+                      {plural(attempt.violationCount || 0, 'warning')}
+                    </Badge>
+                    <ChevronDown
+                      size={18}
+                      color="var(--gray-500)"
+                      aria-hidden="true"
+                      style={{ transform: isOpen ? 'rotate(180deg)' : 'none' }}
+                    />
                   </div>
                 </button>
 
@@ -286,7 +208,7 @@ function ViolationsContent() {
                             <th style={{ padding: '0.5rem 0.5rem 0.5rem 0' }}>Type</th>
                             <th style={{ padding: '0.5rem' }}>Details</th>
                             <th style={{ padding: '0.5rem' }}>IP</th>
-                            <th style={{ padding: '0.5rem 0 0.5rem 0.5rem' }}>Timestamp</th>
+                            <th style={{ padding: '0.5rem 0 0.5rem 0.5rem' }}>Time</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -335,7 +257,7 @@ function ViolationsContent() {
           })}
         </div>
       )}
-    </div>
+    </Page>
   );
 }
 

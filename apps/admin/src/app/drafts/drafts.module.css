@@ -1,0 +1,82 @@
+.usage {
+  padding: 1.1rem 1.25rem;
+}
+
+.usageTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  color: var(--gray-600);
+  font-size: 0.875rem;
+}
+
+.usage progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 0.7rem 0;
+  overflow: hidden;
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  background: var(--gray-200);
+}
+
+.usage progress::-webkit-progress-bar { background: var(--gray-200); }
+.usage progress::-webkit-progress-value { background: var(--action); }
+.usage progress::-moz-progress-bar { background: var(--action); }
+.usage .nearLimit::-webkit-progress-value { background: var(--danger); }
+.usage .nearLimit::-moz-progress-bar { background: var(--danger); }
+
+.usage p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.batches {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+}
+
+.batches li + li {
+  border-top: 1px solid var(--gray-200);
+}
+
+.batches a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem 1.25rem;
+  color: var(--gray-500);
+  text-decoration: none;
+}
+
+.batches a:hover {
+  background: var(--gray-50);
+}
+
+.batches a:focus-visible {
+  outline-offset: -3px;
+}
+
+.batchText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  color: var(--gray-600);
+  font-size: 0.875rem;
+}
+
+.batchText strong {
+  color: var(--gray-900);
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

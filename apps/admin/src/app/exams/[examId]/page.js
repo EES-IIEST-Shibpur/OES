@@ -1,17 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { BarChart3, Check, Pencil, Plus, Send, ShieldAlert } from 'lucide-react';
 import { useAdminApi } from '@/hooks/useAdminApi';
 import { ProtectedAdminRoute } from '@/components/admin/ProtectedAdminRoute';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { ConfirmModal } from '@/components/admin/ConfirmModal';
 import { ReferenceBadge } from '@/components/admin/ReferenceBadge';
+import { Alert, DifficultyBadge, EmptyState, ExamStatusBadge, Loading, Page, PageHeader, TypeBadge } from '@/components/admin/ui';
+import { formatDateTime, truncate } from '@/lib/format';
 import MathText from '@/components/MathText';
 import styles from './examDetails.module.css';
 
 function ExamDetailsContent() {
-  const router = useRouter();
   const params = useParams();
   const { apiFetch } = useAdminApi();
   const [exam, setExam] = useState(null);
@@ -41,14 +44,6 @@ function ExamDetailsContent() {
     }
   }, [params.examId, apiFetch]);
 
-  const handleRemoveQuestion = (questionId) => {
-    setConfirmAction({ type: 'remove', questionId });
-  };
-
-  const handlePublish = () => {
-    setConfirmAction({ type: 'publish' });
-  };
-
   const handleConfirmAction = async () => {
     if (!confirmAction) return;
     setIsProcessing(true);
@@ -67,16 +62,13 @@ function ExamDetailsContent() {
           ...prev,
           questions: prev.questions.filter((q) => q.id !== confirmAction.questionId),
         }));
-        setSuccessMessage('Question removed successfully');
+        setSuccessMessage('Question removed');
         setTimeout(() => setSuccessMessage(''), 3000);
       } else {
         await apiFetch(`/api/exam/${params.examId}/publish`, { method: 'POST' });
         setExam((prev) => ({ ...prev, state: 'PUBLISHED' }));
-        setSuccessMessage('Exam published successfully');
-        setTimeout(() => {
-          setSuccessMessage('');
-          router.push('/exams');
-        }, 1500);
+        setSuccessMessage('Exam published');
+        setTimeout(() => setSuccessMessage(''), 3000);
       }
     } catch (err) {
       setError(err.message);
@@ -86,227 +78,155 @@ function ExamDetailsContent() {
     }
   };
 
-  const formatDateTime = (dateString) => {
-    if (!dateString) return 'N/A';
-    try {
-      return new Date(dateString).toLocaleString();
-    } catch {
-      return dateString;
-    }
-  };
-
-  const getDifficultyClass = (difficulty) => {
-    const lower = difficulty?.toLowerCase() || '';
-    if (lower === 'easy') return styles.easy;
-    if (lower === 'medium') return styles.medium;
-    if (lower === 'hard') return styles.hard;
-    return '';
-  };
-
-  if (loading) {
-    return (
-      <div className={styles.loadingContainer}>
-        <div className={styles.loadingSpinner}></div>
-      </div>
-    );
-  }
+  if (loading) return <Loading label="Loading exam…" />;
 
   if (!exam) {
     return (
-      <div className={styles.examDetailsContainer}>
-        <div className={styles.errorAlert}>Exam not found</div>
-        <button
-          className={styles.actionButton}
-          onClick={() => router.push('/exams')}
-        >
-          Back to Exams
-        </button>
-      </div>
+      <Page>
+        <PageHeader title="Exam not available" backHref="/exams" backLabel="Exams" />
+        <Alert>{error || 'Exam not found'}</Alert>
+      </Page>
     );
   }
 
+  const questions = exam.questions || [];
+  const isDraft = exam.state === 'DRAFT';
+  const base = `/exams/${params.examId}`;
+  const totalMarks = questions.reduce(
+    (sum, q) => sum + Number(q.ExamQuestion?.marksForEachQuestion ?? q.marks ?? 0),
+    0
+  );
+
+  const steps = [
+    { label: 'Set schedule', done: true },
+    { label: 'Add questions', done: questions.length > 0 },
+    { label: 'Publish', done: false },
+  ];
+  const currentStep = steps.findIndex((step) => !step.done);
+
   return (
-    <div className={styles.examDetailsContainer}>
-      {error && <div className={styles.errorAlert}>{error}</div>}
-      {successMessage && <div className={styles.successAlert}>{successMessage}</div>}
-
-      <div className={styles.detailsCard}>
-        <div className={styles.cardHeader}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.25rem' }}>
-            <h1>{exam.title}</h1>
-            {exam.referenceNo && <ReferenceBadge value={exam.referenceNo} />}
-          </div>
-          <p>{exam.description}</p>
-        </div>
-
-        {/* 3-Step Exam Workflow Indicator */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.75rem', marginBottom: '1.5rem' }}>
-          {[
-            { step: '1. Exam Details', done: true, hint: 'Schedule & duration saved' },
-            { step: '2. Add Questions', done: (exam.questions?.length || 0) > 0, hint: `${exam.questions?.length || 0} attached` },
-            { step: '3. Publish Exam', done: exam.state !== 'DRAFT', hint: exam.state === 'DRAFT' ? 'Lock & make live' : exam.state },
-          ].map((s) => (
-            <div
-              key={s.step}
-              style={{
-                padding: '0.75rem 1rem',
-                borderRadius: '8px',
-                border: `1px solid ${s.done ? '#86efac' : '#fde68a'}`,
-                background: s.done ? '#f0fdf4' : '#fffbeb',
-              }}
-            >
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: s.done ? '#166534' : '#92400e' }}>
-                {s.done ? '✓ ' : '○ '}{s.step}
-              </div>
-              <div style={{ fontSize: '0.76rem', color: '#4b5563', marginTop: '0.15rem' }}>{s.hint}</div>
-            </div>
-          ))}
-        </div>
-
-        <div className={styles.examInfo}>
-          <div className={styles.infoGroup}>
-            <span className={styles.infoLabel}>Duration</span>
-            <span className={styles.infoValue}>{exam.durationMinutes || 0} minutes</span>
-          </div>
-          <div className={styles.infoGroup}>
-            <span className={styles.infoLabel}>Start Time</span>
-            <span className={styles.infoValue}>{formatDateTime(exam.startTime)}</span>
-          </div>
-          <div className={styles.infoGroup}>
-            <span className={styles.infoLabel}>End Time</span>
-            <span className={styles.infoValue}>{formatDateTime(exam.endTime)}</span>
-          </div>
-          <div className={styles.infoGroup}>
-            <span className={styles.infoLabel}>Status</span>
-            <span
-              className={`${styles.statusBadge} ${
-                exam.state === 'PUBLISHED' ? styles.statusPublished : 
-                exam.state === 'CLOSED' ? styles.statusClosed : 
-                styles.statusDraft
-              }`}
-            >
-              {exam.state}
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.questionsSection}>
-          <h2 className={styles.sectionTitle}>
-            Questions ({exam.questions?.length || 0})
-          </h2>
-
-          {exam.questions && exam.questions.length > 0 ? (
-            <div style={{ overflowX: 'auto' }}>
-              <table className={styles.questionsTable}>
-                <thead>
-                  <tr>
-                    <th>Ref ID</th>
-                    <th>Statement</th>
-                    <th>Type</th>
-                    <th>Domain</th>
-                    <th>Difficulty</th>
-                    {exam.state === 'DRAFT' && <th>Actions</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {exam.questions.map((question) => (
-                    <tr key={question.id}>
-                      <td><ReferenceBadge value={question.referenceNo} /></td>
-                      <td style={{ maxWidth: '340px' }}>
-                        <MathText text={question.statement?.length > 120 ? `${question.statement.substring(0, 120)}...` : question.statement} />
-                      </td>
-                      <td>
-                        <span className={styles.questionType}>
-                          {question.questionType || 'MULTIPLE_CORRECT'}
-                        </span>
-                      </td>
-                      <td>{question.domain || 'N/A'}</td>
-                      <td>
-                        <span className={`${styles.difficulty} ${getDifficultyClass(question.difficulty)}`}>
-                          {question.difficulty || 'N/A'}
-                        </span>
-                      </td>
-                      {exam.state === 'DRAFT' && (
-                        <td>
-                          <button
-                            className={styles.removeQuestionButton}
-                            onClick={() => handleRemoveQuestion(question.id)}
-                          >
-                            Remove
-                          </button>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className={styles.emptyQuestions}>
-              <p>No questions added to this exam yet</p>
-            </div>
-          )}
-        </div>
-
-        <div className={styles.actionButtons}>
-          <button
-            className={styles.addQuestionsButton}
-            onClick={() => router.push(`/exams/${params.examId}/add-questions`)}
-            disabled={exam.state !== 'DRAFT'}
-            title={exam.state !== 'DRAFT' ? 'Cannot add questions to published exams' : 'Add questions'}
-          >
-            + Add Questions
-          </button>
-          <button
-            className={styles.editButton}
-            onClick={() => router.push(`/exams/${params.examId}/edit`)}
-            disabled={exam.state !== 'DRAFT'}
-            title={exam.state !== 'DRAFT' ? 'Cannot edit published exams' : 'Edit exam'}
-          >
-            Edit Exam
-          </button>
-          {exam.state === 'DRAFT' && (
-            <button
-              className={styles.publishButton}
-              onClick={handlePublish}
-              disabled={(exam.questions?.length || 0) === 0}
-              title={(exam.questions?.length || 0) === 0 ? 'Add at least 1 question before publishing' : 'Publish exam'}
-            >
-              Publish Exam
-            </button>
-          )}
-          {exam.state !== 'DRAFT' && (
+    <Page>
+      <PageHeader
+        title={exam.title}
+        subtitle={exam.description}
+        referenceNo={exam.referenceNo}
+        badge={<ExamStatusBadge exam={exam} />}
+        backHref="/exams"
+        backLabel="Exams"
+        actions={
+          isDraft ? (
             <>
+              <Link href={`${base}/edit`} className="btn btn-secondary"><Pencil size={15} /> Edit details</Link>
               <button
-                className={styles.publishButton}
-                onClick={() => router.push(`/exams/${params.examId}/monitor`)}
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setConfirmAction({ type: 'publish' })}
+                disabled={questions.length === 0}
+                title={questions.length === 0 ? 'Add at least 1 question before publishing' : undefined}
               >
-                Live Monitor
-              </button>
-              <button
-                className={styles.editButton}
-                onClick={() => router.push(`/exams/${params.examId}/violations`)}
-              >
-                Violations &amp; Integrity
+                <Send size={15} /> Publish
               </button>
             </>
-          )}
-          <button
-            className={styles.backButton}
-            onClick={() => router.push('/exams')}
-          >
-            Back to Exams
-          </button>
-        </div>
+          ) : (
+            <>
+              <Link href={`${base}/violations`} className="btn btn-secondary"><ShieldAlert size={15} /> Violations</Link>
+              <Link href={`${base}/monitor`} className="btn btn-primary"><BarChart3 size={15} /> Monitor</Link>
+            </>
+          )
+        }
+      />
+
+      <Alert>{error}</Alert>
+      <Alert type="success" floating>{successMessage}</Alert>
+
+      {isDraft && (
+        <ol className={styles.steps}>
+          {steps.map((step, i) => (
+            <li
+              key={step.label}
+              className={step.done ? styles.done : i === currentStep ? styles.current : ''}
+              aria-current={i === currentStep ? 'step' : undefined}
+            >
+              <span className={styles.stepMark}>{step.done ? <Check size={14} aria-label="Done" /> : i + 1}</span>
+              {step.label}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <dl className={`card ${styles.info}`}>
+        <div><dt>Opens</dt><dd>{formatDateTime(exam.startTime)}</dd></div>
+        <div><dt>Closes</dt><dd>{formatDateTime(exam.endTime)}</dd></div>
+        <div><dt>Time allowed</dt><dd>{exam.durationMinutes || 0} minutes</dd></div>
+        <div><dt>Total marks</dt><dd>{totalMarks}</dd></div>
+      </dl>
+
+      <div className={styles.sectionHeader}>
+        <h2 className="section-title">Questions ({questions.length})</h2>
+        {isDraft && questions.length > 0 && (
+          <Link href={`${base}/add-questions`} className="btn btn-secondary"><Plus size={15} /> Add questions</Link>
+        )}
       </div>
+
+      {questions.length === 0 ? (
+        <EmptyState
+          title="No questions yet"
+          action={isDraft && (
+            <Link href={`${base}/add-questions`} className="btn btn-primary"><Plus size={15} /> Add questions</Link>
+          )}
+        >
+          {isDraft ? 'Pick questions from the question bank. You need at least one to publish.' : 'This exam has no questions.'}
+        </EmptyState>
+      ) : (
+        <div className="card card-flush">
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Question</th>
+                <th>Type</th>
+                <th>Domain</th>
+                <th>Difficulty</th>
+                <th>Marks</th>
+                <th>Ref ID</th>
+                {isDraft && <th><span className="sr-only">Actions</span></th>}
+              </tr>
+            </thead>
+            <tbody>
+              {questions.map((question, index) => (
+                <tr key={question.id}>
+                  <td>{index + 1}</td>
+                  <td className={styles.statement}><MathText text={truncate(question.statement, 160)} /></td>
+                  <td><TypeBadge type={question.questionType} /></td>
+                  <td>{question.domain || '—'}</td>
+                  <td><DifficultyBadge difficulty={question.difficulty} /></td>
+                  <td>{question.ExamQuestion?.marksForEachQuestion ?? question.marks}</td>
+                  <td><ReferenceBadge value={question.referenceNo} /></td>
+                  {isDraft && (
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn-danger-quiet btn-small"
+                        onClick={() => setConfirmAction({ type: 'remove', questionId: question.id })}
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <ConfirmModal
         isOpen={Boolean(confirmAction)}
-        title={confirmAction?.type === 'publish' ? 'Publish Exam' : 'Remove Question'}
+        title={confirmAction?.type === 'publish' ? 'Publish this exam?' : 'Remove this question?'}
         message={
           confirmAction?.type === 'publish'
-            ? 'Are you sure you want to publish this exam? Published exams cannot be edited.'
-            : 'Remove this question from the exam?'
+            ? "Students will be able to take it during its scheduled window. You can't edit or delete it after publishing."
+            : 'It will be taken out of this exam but stay in the question bank.'
         }
         confirmLabel={confirmAction?.type === 'publish' ? 'Publish' : 'Remove'}
         variant={confirmAction?.type === 'publish' ? 'primary' : 'danger'}
@@ -314,7 +234,7 @@ function ExamDetailsContent() {
         onConfirm={handleConfirmAction}
         onCancel={() => setConfirmAction(null)}
       />
-    </div>
+    </Page>
   );
 }
 

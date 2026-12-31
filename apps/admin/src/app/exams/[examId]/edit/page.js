@@ -6,6 +6,7 @@ import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAdminApi } from '@/hooks/useAdminApi';
 import { ProtectedAdminRoute } from '@/components/admin/ProtectedAdminRoute';
 import { AdminLayout } from '@/components/admin/AdminLayout';
+import { Alert, Loading, Page, PageHeader } from '@/components/admin/ui';
 import styles from '../../examForm.module.css';
 
 // Strip timezone offset (+05:30 / Z) so <input type="datetime-local"> accepts the value
@@ -142,47 +143,26 @@ function EditExamContent() {
     }
   };
 
-  if (loading) {
-    return (
-      <div style={{ textAlign: 'center', padding: '2rem' }}>
-        <div style={{
-          display: 'inline-block',
-          width: '40px',
-          height: '40px',
-          border: '4px solid #e5e7eb',
-          borderTop: '4px solid #75B06F',
-          borderRadius: '50%',
-          animation: 'spin 0.8s linear infinite',
-        }}></div>
-        <p style={{ marginTop: '1rem', color: '#6b7280' }}>Loading exam...</p>
-        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-      </div>
-    );
-  }
+  if (loading) return <Loading label="Loading exam…" />;
 
   return (
-    <div className={styles.examFormContainer}>
+    <Page narrow>
+      <PageHeader title="Edit exam" backHref={`/exams/${params.examId}`} backLabel="Back to exam" />
+
       <div className={styles.formCard}>
-        <div className={styles.formHeader}>
-          <h1>Edit Exam</h1>
-          <p>Update exam details. Note: You cannot edit published exams.</p>
-        </div>
-
-        {error && <div className={styles.errorAlert}>{error}</div>}
-
         <form onSubmit={handleSubmit}>
           <div className={styles.formSection}>
-            <h2 className={styles.sectionTitle}>Basic Information</h2>
+            <h2 className={styles.sectionTitle}>Details</h2>
 
             <div className={styles.formGroup}>
               <label htmlFor="title">
-                Exam Title <span className={styles.requiredField}>*</span>
+                Title <span className={styles.requiredField}>*</span>
               </label>
               <input
                 id="title"
                 type="text"
                 name="title"
-                placeholder="e.g., PwC Intern Online Assessment"
+                placeholder="e.g. Network Theory Mock Test"
                 value={formData.title}
                 onChange={handleInputChange}
                 required
@@ -205,7 +185,7 @@ function EditExamContent() {
 
             <div className={styles.formGroup}>
               <label htmlFor="durationMinutes">
-                Duration (minutes) <span className={styles.requiredField}>*</span>
+                Time allowed (minutes) <span className={styles.requiredField}>*</span>
               </label>
               <input
                 id="durationMinutes"
@@ -226,7 +206,7 @@ function EditExamContent() {
             <div className={styles.formRow}>
               <div className={styles.formGroup}>
                 <label htmlFor="startTime">
-                  Start Time <span className={styles.requiredField}>*</span>
+                  Opens <span className={styles.requiredField}>*</span>
                 </label>
                 <input
                   id="startTime"
@@ -240,7 +220,7 @@ function EditExamContent() {
 
               <div className={styles.formGroup}>
                 <label htmlFor="endTime">
-                  End Time <span className={styles.requiredField}>*</span>
+                  Closes <span className={styles.requiredField}>*</span>
                 </label>
                 <input
                   id="endTime"
@@ -255,25 +235,26 @@ function EditExamContent() {
           </div>
 
           <div className={styles.formActions}>
-            <button
-              type="submit"
-              className={styles.submitButton}
-              disabled={submitting}
-            >
-              {submitting && <span className={styles.loadingSpinner}></span>}
-              {submitting ? 'Updating...' : 'Update Exam'}
-            </button>
+            {/* Next to the buttons, so it is visible wherever the form is scrolled */}
+            {error && <div className={styles.formError}><Alert>{error}</Alert></div>}
             <button
               type="button"
-              className={styles.cancelButton}
+              className="btn btn-secondary"
               onClick={() => router.push(`/exams/${params.examId}`)}
             >
               Cancel
             </button>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={submitting}
+            >
+              {submitting ? 'Updating...' : 'Save changes'}
+            </button>
           </div>
         </form>
       </div>
-    </div>
+    </Page>
   );
 }
 

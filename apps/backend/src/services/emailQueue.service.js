@@ -1,5 +1,5 @@
 import { Queue, Worker } from "bullmq";
-import { getBullMQConnectionOptions, isRedisInitialized } from "../config/redis.js";
+import { getBullMQConnectionOptions, isRedisInitialized, LOW_USAGE_WORKER_OPTIONS } from "../config/redis.js";
 import { sendEmail } from "./email.service.js";
 
 let emailQueue = null;
@@ -50,6 +50,7 @@ export const initializeEmailQueue = async () => {
             },
             {
                 connection,
+                ...LOW_USAGE_WORKER_OPTIONS,
                 concurrency: 5, // Process up to 5 emails concurrently
                 settings: {
                     attempts: 3, // Retry 3 times on failure
@@ -120,6 +121,8 @@ export const addEmailJob = async (to, subject, html, options = {}) => {
                     type: "exponential",
                     delay: 2000,
                 },
+                removeOnComplete: true, // Finished emails would otherwise pile up in Redis
+                removeOnFail: { count: 100 },
                 ...options,
             }
         );

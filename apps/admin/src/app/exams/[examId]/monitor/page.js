@@ -1,25 +1,35 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { RefreshCw, ShieldAlert } from 'lucide-react';
 import { useAdminApi } from '@/hooks/useAdminApi';
 import { ProtectedAdminRoute } from '@/components/admin/ProtectedAdminRoute';
 import { AdminLayout } from '@/components/admin/AdminLayout';
-import { ReferenceBadge } from '@/components/admin/ReferenceBadge';
+import { Alert, Badge, FilterTabs, Loading, Page, PageHeader, StatGrid } from '@/components/admin/ui';
+import { Modal } from '@/components/admin/Modal';
 
-const STATUS_BADGE = {
-  IN_PROGRESS: { label: 'In Progress', bg: '#dbeafe', color: '#1e40af' },
-  SUBMITTED: { label: 'Submitted', bg: '#dcfce7', color: '#166534' },
-  AUTO_SUBMITTED: { label: 'Auto-Submitted', bg: '#fef3c7', color: '#92400e' },
-  DISQUALIFIED: { label: 'Disqualified', bg: '#fee2e2', color: '#991b1b' },
+const STATUS = {
+  IN_PROGRESS: { label: 'In progress', tone: 'blue' },
+  SUBMITTED: { label: 'Submitted', tone: 'green' },
+  AUTO_SUBMITTED: { label: 'Auto-submitted', tone: 'amber' },
+  DISQUALIFIED: { label: 'Disqualified', tone: 'red' },
+};
+
+const ACTIONS = {
+  'extend-time': { title: 'Add extra time', confirm: 'Add time', effect: 'Their timer will be extended right away.' },
+  'reset-session': { title: 'Unlock this attempt?', confirm: 'Unlock', effect: 'They can continue on another device or browser.' },
+  'force-submit': { title: 'Submit this attempt now?', confirm: 'Submit attempt', effect: "Their exam ends now with the answers saved so far. This can't be undone." },
+  disqualify: { title: 'Disqualify this candidate?', confirm: 'Disqualify', effect: 'They will be removed from the exam.' },
 };
 
 const FILTERS = [
   { key: 'ALL', label: 'All' },
-  { key: 'IN_PROGRESS', label: 'In Progress' },
+  { key: 'IN_PROGRESS', label: 'In progress' },
   { key: 'FLAGGED', label: 'Flagged' },
   { key: 'SUBMITTED', label: 'Submitted' },
-  { key: 'AUTO_SUBMITTED', label: 'Auto-Submitted' },
+  { key: 'AUTO_SUBMITTED', label: 'Auto-submitted' },
   { key: 'DISQUALIFIED', label: 'Disqualified' },
 ];
 
@@ -32,7 +42,6 @@ function formatDuration(seconds) {
 }
 
 function LiveMonitorContent() {
-  const router = useRouter();
   const params = useParams();
   const { apiFetch } = useAdminApi();
 
@@ -93,6 +102,7 @@ function LiveMonitorContent() {
   useEffect(() => {
     if (!autoRefresh) return;
     const id = setInterval(() => {
+      if (document.hidden) return; // Don't query the server for a tab nobody is looking at
       fetchMonitor(true);
     }, 10000);
     return () => clearInterval(id);
@@ -156,152 +166,62 @@ function LiveMonitorContent() {
     );
   });
 
-  if (loading) {
-    return (
-      <div style={{ padding: '3rem', textAlign: 'center', color: '#6b7280' }}>
-        Loading live exam monitor...
-      </div>
-    );
-  }
+  if (loading) return <Loading label="Loading monitor…" />;
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.5rem' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-            <h1 style={{ fontSize: '1.55rem', fontWeight: 700, color: '#111827', margin: 0 }}>
-              Live Exam Monitor
-            </h1>
-            {exam?.referenceNo && <ReferenceBadge value={exam.referenceNo} />}
-          </div>
-          {exam?.title && (
-            <p style={{ color: '#6b7280', fontSize: '0.9rem', margin: '0.25rem 0 0' }}>
-              {exam.title} • {exam.durationMinutes} min • {exam.totalQuestions} questions
-              {lastUpdated ? ` • Updated ${lastUpdated.toLocaleTimeString()}` : ''}
-            </p>
-          )}
-        </div>
+    <Page>
+      <PageHeader
+        title="Live monitor"
+        subtitle={exam?.title && `${exam.title} · ${exam.durationMinutes} min · ${exam.totalQuestions} questions`}
+        referenceNo={exam?.referenceNo}
+        backHref={`/exams/${params.examId}`}
+        backLabel="Back to exam"
+        actions={
+          <>
+            <Link href={`/exams/${params.examId}/violations`} className="btn btn-secondary">
+              <ShieldAlert size={15} /> Violations
+            </Link>
+            <button type="button" className="btn btn-secondary" onClick={() => fetchMonitor(true)} disabled={refreshing}>
+              <RefreshCw size={15} /> Refresh
+            </button>
+          </>
+        }
+      />
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.84rem', color: '#374151', background: '#f9fafb', border: '1px solid #d1d5db', padding: '0.45rem 0.75rem', borderRadius: '8px', cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={autoRefresh}
-              onChange={(e) => setAutoRefresh(e.target.checked)}
-            />
-            Auto-refresh (10s)
-          </label>
-          <button
-            type="button"
-            onClick={() => fetchMonitor(true)}
-            disabled={refreshing}
-            style={{ padding: '0.5rem 0.9rem', borderRadius: '8px', border: '1px solid #d1d5db', background: '#fff', color: '#374151', fontWeight: 500, cursor: 'pointer' }}
-          >
-            {refreshing ? 'Refreshing...' : '↻ Refresh'}
-          </button>
-          <button
-            type="button"
-            onClick={() => router.push(`/exams/${params.examId}/violations`)}
-            style={{ padding: '0.5rem 0.9rem', borderRadius: '8px', border: '1px solid #fcd34d', background: '#fffbeb', color: '#92400e', fontWeight: 600, cursor: 'pointer' }}
-          >
-            Violation Logs
-          </button>
-          <button
-            type="button"
-            onClick={() => router.push(`/exams/${params.examId}`)}
-            style={{ padding: '0.5rem 0.9rem', borderRadius: '8px', border: '1px solid #d1d5db', background: '#fff', color: '#374151', fontWeight: 500, cursor: 'pointer' }}
-          >
-            ← Back
-          </button>
-        </div>
-      </div>
+      <Alert>{error}</Alert>
+      <Alert type="success" floating>{notice}</Alert>
 
-      {error && (
-        <div style={{ padding: '0.8rem 1rem', background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', borderRadius: '8px', marginBottom: '1rem' }}>
-          {error}
-        </div>
-      )}
-      {notice && (
-        <div style={{ padding: '0.8rem 1rem', background: '#f0fdf4', border: '1px solid #86efac', color: '#166534', borderRadius: '8px', marginBottom: '1rem' }}>
-          {notice}
-        </div>
-      )}
+      <StatGrid
+        stats={[
+          { label: 'Joined', value: summary.total || 0 },
+          { label: 'In progress', value: summary.inProgress || 0, tone: 'blue' },
+          { label: 'Submitted', value: summary.submitted || 0, tone: 'green' },
+          { label: 'Auto-submitted', value: summary.autoSubmitted || 0, tone: 'amber' },
+          { label: 'Flagged', value: summary.flagged || 0, tone: 'amber' },
+          { label: 'Disqualified', value: summary.disqualified || 0, tone: 'red' },
+        ]}
+      />
 
-      {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.8rem', marginBottom: '1.25rem' }}>
-        {[
-          { label: 'Total Joined', value: summary.total || 0, color: '#111827', bg: '#f9fafb', border: '#e5e7eb' },
-          { label: 'In Progress', value: summary.inProgress || 0, color: '#1e40af', bg: '#eff6ff', border: '#bfdbfe' },
-          { label: 'Submitted', value: summary.submitted || 0, color: '#166534', bg: '#f0fdf4', border: '#bbf7d0' },
-          { label: 'Auto-Submitted', value: summary.autoSubmitted || 0, color: '#92400e', bg: '#fffbeb', border: '#fde68a' },
-          { label: 'Flagged', value: summary.flagged || 0, color: '#b45309', bg: '#fff7ed', border: '#fed7aa' },
-          { label: 'Disqualified', value: summary.disqualified || 0, color: '#991b1b', bg: '#fef2f2', border: '#fecaca' },
-        ].map((card) => (
-          <div
-            key={card.label}
-            style={{
-              background: card.bg,
-              border: `1px solid ${card.border}`,
-              borderRadius: '10px',
-              padding: '0.85rem 1rem',
-            }}
-          >
-            <div style={{ fontSize: '0.73rem', fontWeight: 600, color: '#4b5563', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              {card.label}
-            </div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 700, color: card.color, marginTop: '0.15rem' }}>
-              {card.value}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Filters & Search */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
-        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-          {FILTERS.map((f) => {
-            const active = statusFilter === f.key;
-            return (
-              <button
-                key={f.key}
-                type="button"
-                onClick={() => setStatusFilter(f.key)}
-                style={{
-                  padding: '0.4rem 0.75rem',
-                  borderRadius: '999px',
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  border: active ? '1px solid #111827' : '1px solid #d1d5db',
-                  background: active ? '#111827' : '#ffffff',
-                  color: active ? '#ffffff' : '#374151',
-                }}
-              >
-                {f.label}
-              </button>
-            );
-          })}
-        </div>
-
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+        <FilterTabs tabs={FILTERS} value={statusFilter} onChange={setStatusFilter} label="Filter by status" />
         <input
-          type="text"
+          type="search"
+          aria-label="Search candidates"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search name, email, enrollment no..."
-          style={{
-            width: '100%',
-            maxWidth: '300px',
-            padding: '0.5rem 0.8rem',
-            border: '1px solid #d1d5db',
-            borderRadius: '8px',
-            fontSize: '0.86rem',
-          }}
+          placeholder="Search name, email or enrollment no."
+          style={{ maxWidth: '300px' }}
         />
       </div>
 
+      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', width: 'fit-content', fontSize: '0.875rem', color: 'var(--gray-600)', cursor: 'pointer' }}>
+        <input type="checkbox" checked={autoRefresh} onChange={(e) => setAutoRefresh(e.target.checked)} />
+        Refresh every 10 seconds
+        {lastUpdated && ` (last updated ${lastUpdated.toLocaleTimeString()})`}
+      </label>
+
       {/* Candidates Table */}
-      <div style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '12px', overflow: 'hidden' }}>
+      <div className="card card-flush">
         {filteredAttempts.length === 0 ? (
           <div style={{ padding: '3rem 1.5rem', textAlign: 'center', color: '#6b7280' }}>
             {attempts.length === 0
@@ -309,50 +229,38 @@ function LiveMonitorContent() {
               : 'No candidates match your current filter.'}
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+          <div>
+            <table>
               <thead>
-                <tr style={{ background: '#f9fafb', borderBottom: '1px solid #e5e7eb', textAlign: 'left', color: '#4b5563' }}>
-                  <th style={{ padding: '0.75rem 1rem' }}>Candidate</th>
-                  <th style={{ padding: '0.75rem 0.75rem' }}>Status</th>
-                  <th style={{ padding: '0.75rem 0.75rem' }}>Progress</th>
-                  <th style={{ padding: '0.75rem 0.75rem' }}>Time Left</th>
-                  <th style={{ padding: '0.75rem 0.75rem' }}>Warnings</th>
-                  <th style={{ padding: '0.75rem 0.75rem' }}>Network / Device</th>
-                  <th style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>Actions</th>
+                <tr>
+                  <th>Candidate</th>
+                  <th>Status</th>
+                  <th>Progress</th>
+                  <th>Time left</th>
+                  <th>Warnings</th>
+                  <th>Network</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredAttempts.map((row) => {
-                  const badge = STATUS_BADGE[row.status] || { label: row.status, bg: '#f3f4f6', color: '#374151' };
+                  const status = STATUS[row.status] || { label: row.status };
                   const isLive = row.status === 'IN_PROGRESS';
 
                   return (
-                    <tr key={row.attemptId} style={{ borderBottom: '1px solid #f3f4f6', verticalAlign: 'middle' }}>
-                      <td style={{ padding: '0.8rem 1rem' }}>
+                    <tr key={row.attemptId}>
+                      <td>
                         <div style={{ fontWeight: 700, color: '#111827' }}>{row.fullName}</div>
                         <div style={{ fontSize: '0.79rem', color: '#6b7280' }}>{row.email}</div>
                         {(row.enrollmentNo || row.department) && (
-                          <div style={{ fontSize: '0.74rem', color: '#9ca3af', marginTop: '0.1rem' }}>
+                          <div style={{ fontSize: '0.74rem', color: 'var(--gray-500)', marginTop: '0.1rem' }}>
                             {[row.enrollmentNo, row.department].filter(Boolean).join(' • ')}
                           </div>
                         )}
                       </td>
 
-                      <td style={{ padding: '0.8rem 0.75rem', whiteSpace: 'nowrap' }}>
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            padding: '0.2rem 0.55rem',
-                            borderRadius: '999px',
-                            fontSize: '0.74rem',
-                            fontWeight: 700,
-                            background: badge.bg,
-                            color: badge.color,
-                          }}
-                        >
-                          {badge.label}
-                        </span>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <Badge tone={status.tone}>{status.label}</Badge>
                         {row.disqualificationReason && (
                           <div style={{ fontSize: '0.72rem', color: '#991b1b', marginTop: '0.2rem', maxWidth: '180px' }}>
                             {row.disqualificationReason}
@@ -360,11 +268,11 @@ function LiveMonitorContent() {
                         )}
                       </td>
 
-                      <td style={{ padding: '0.8rem 0.75rem', whiteSpace: 'nowrap', color: '#111827', fontWeight: 600 }}>
+                      <td style={{ whiteSpace: 'nowrap', color: '#111827', fontWeight: 600 }}>
                         {row.answeredCount}/{row.totalQuestions}
                       </td>
 
-                      <td style={{ padding: '0.8rem 0.75rem', whiteSpace: 'nowrap', fontFamily: 'monospace', color: '#374151' }}>
+                      <td style={{ whiteSpace: 'nowrap', fontFamily: 'monospace', color: '#374151' }}>
                         {isLive ? formatDuration(row.remainingSeconds) : '—'}
                         {row.extraTimeMinutes > 0 && (
                           <span style={{ marginLeft: '0.35rem', fontFamily: 'sans-serif', fontSize: '0.7rem', fontWeight: 700, color: '#1e40af', background: '#dbeafe', padding: '0.1rem 0.35rem', borderRadius: '4px' }}>
@@ -373,27 +281,17 @@ function LiveMonitorContent() {
                         )}
                       </td>
 
-                      <td style={{ padding: '0.8rem 0.75rem', whiteSpace: 'nowrap' }}>
+                      <td style={{ whiteSpace: 'nowrap' }}>
                         {row.violationCount > 0 || row.isFlagged ? (
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              padding: '0.2rem 0.5rem',
-                              borderRadius: '999px',
-                              fontSize: '0.74rem',
-                              fontWeight: 700,
-                              background: row.violationCount >= 3 ? '#fee2e2' : '#fef3c7',
-                              color: row.violationCount >= 3 ? '#991b1b' : '#92400e',
-                            }}
-                          >
-                            {row.violationCount} warn{row.violationCount === 1 ? '' : 's'}
-                          </span>
+                          <Badge tone={row.violationCount >= 3 ? 'red' : 'amber'}>
+                            {row.violationCount} warning{row.violationCount === 1 ? '' : 's'}
+                          </Badge>
                         ) : (
-                          <span style={{ color: '#9ca3af', fontSize: '0.78rem' }}>Clean</span>
+                          <span style={{ color: 'var(--gray-500)', fontSize: '0.78rem' }}>None</span>
                         )}
                       </td>
 
-                      <td style={{ padding: '0.8rem 0.75rem', fontSize: '0.76rem', color: '#6b7280' }}>
+                      <td style={{ fontSize: '0.76rem', color: '#6b7280' }}>
                         <div style={{ fontFamily: 'monospace' }}>{row.lastIp || row.startIp || '—'}</div>
                         <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap', marginTop: '0.15rem' }}>
                           {row.ipChanged && (
@@ -414,7 +312,7 @@ function LiveMonitorContent() {
                         </div>
                       </td>
 
-                      <td style={{ padding: '0.8rem 1rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                         <div style={{ display: 'inline-flex', gap: '0.35rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                           {isLive && (
                             <>
@@ -424,16 +322,16 @@ function LiveMonitorContent() {
                                   setExtendMinutes(5);
                                   setActiveAction({ type: 'extend-time', attempt: row });
                                 }}
-                                style={{ padding: '0.3rem 0.55rem', borderRadius: '6px', border: '1px solid #bfdbfe', background: '#eff6ff', color: '#1e40af', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}
+                                className="btn btn-secondary btn-small"
                                 title="Extend candidate time"
                               >
-                                +Time
+                                Add time
                               </button>
                               {row.hasSessionLock && (
                                 <button
                                   type="button"
                                   onClick={() => setActiveAction({ type: 'reset-session', attempt: row })}
-                                  style={{ padding: '0.3rem 0.55rem', borderRadius: '6px', border: '1px solid #d1d5db', background: '#f9fafb', color: '#374151', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}
+                                  className="btn btn-secondary btn-small"
                                   title="Clear device lock so candidate can resume after crash"
                                 >
                                   Unlock
@@ -442,10 +340,10 @@ function LiveMonitorContent() {
                               <button
                                 type="button"
                                 onClick={() => setActiveAction({ type: 'force-submit', attempt: row })}
-                                style={{ padding: '0.3rem 0.55rem', borderRadius: '6px', border: '1px solid #fcd34d', background: '#fffbeb', color: '#92400e', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}
+                                className="btn btn-secondary btn-small"
                                 title="Force submit attempt"
                               >
-                                Force Submit
+                                Force submit
                               </button>
                             </>
                           )}
@@ -456,10 +354,10 @@ function LiveMonitorContent() {
                                 setReason('');
                                 setActiveAction({ type: 'disqualify', attempt: row });
                               }}
-                              style={{ padding: '0.3rem 0.55rem', borderRadius: '6px', border: '1px solid #fecaca', background: '#fef2f2', color: '#991b1b', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}
+                              className="btn btn-danger-quiet btn-small"
                               title="Disqualify / remove candidate"
                             >
-                              Remove
+                              Disqualify
                             </button>
                           )}
                         </div>
@@ -473,92 +371,61 @@ function LiveMonitorContent() {
         )}
       </div>
 
-      {/* Action Confirmation Modal */}
       {activeAction && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(17, 24, 39, 0.55)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1rem',
-            zIndex: 50,
-          }}
-        >
-          <div style={{ background: '#ffffff', borderRadius: '12px', maxWidth: '440px', width: '100%', padding: '1.5rem', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
-            <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.15rem', fontWeight: 700, color: '#111827' }}>
-              {activeAction.type === 'force-submit' && 'Force Submit Attempt'}
-              {activeAction.type === 'disqualify' && 'Remove & Disqualify Candidate'}
-              {activeAction.type === 'extend-time' && 'Extend Candidate Time'}
-              {activeAction.type === 'reset-session' && 'Reset Device Session Lock'}
-            </h2>
-            <p style={{ margin: '0 0 1rem', fontSize: '0.88rem', color: '#4b5563', lineHeight: 1.5 }}>
-              Candidate: <strong>{activeAction.attempt.fullName}</strong> ({activeAction.attempt.email})
-            </p>
-
-            {activeAction.type === 'disqualify' && (
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#374151', marginBottom: '0.35rem' }}>
-                  Reason (optional)
-                </label>
-                <textarea
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  rows={3}
-                  placeholder="e.g., Repeated tab switching / unauthorized assistance"
-                  style={{ width: '100%', padding: '0.6rem', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '0.86rem' }}
-                />
-              </div>
-            )}
-
-            {activeAction.type === 'extend-time' && (
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#374151', marginBottom: '0.35rem' }}>
-                  Additional minutes (1–60)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={60}
-                  value={extendMinutes}
-                  onChange={(e) => setExtendMinutes(e.target.value)}
-                  style={{ width: '100%', padding: '0.6rem', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '0.9rem' }}
-                />
-              </div>
-            )}
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => setActiveAction(null)}
-                style={{ padding: '0.5rem 1rem', borderRadius: '8px', border: '1px solid #d1d5db', background: '#fff', color: '#374151', cursor: 'pointer' }}
-              >
+        <Modal
+          title={ACTIONS[activeAction.type].title}
+          busy={submitting}
+          onClose={() => setActiveAction(null)}
+          footer={
+            <>
+              <button type="button" className="btn btn-secondary" disabled={submitting} onClick={() => setActiveAction(null)}>
                 Cancel
               </button>
               <button
                 type="button"
+                className={`btn ${activeAction.type === 'disqualify' ? 'btn-danger' : 'btn-primary'}`}
                 disabled={submitting}
                 onClick={handleConfirmAction}
-                style={{
-                  padding: '0.5rem 1rem',
-                  borderRadius: '8px',
-                  border: 'none',
-                  background: activeAction.type === 'disqualify' ? '#dc2626' : '#111827',
-                  color: '#ffffff',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
               >
-                {submitting ? 'Processing...' : 'Confirm'}
+                {submitting ? 'Working…' : ACTIONS[activeAction.type].confirm}
               </button>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        >
+          <p>
+            <strong>{activeAction.attempt.fullName}</strong> ({activeAction.attempt.email}).{' '}
+            {ACTIONS[activeAction.type].effect}
+          </p>
+
+          {activeAction.type === 'disqualify' && (
+            <>
+              <label className="field-label" htmlFor="disqualify-reason">Reason (optional)</label>
+              <textarea
+                id="disqualify-reason"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                rows={3}
+                placeholder="e.g. Repeated tab switching"
+              />
+            </>
+          )}
+
+          {activeAction.type === 'extend-time' && (
+            <>
+              <label className="field-label" htmlFor="extend-minutes">Extra minutes (1–60)</label>
+              <input
+                id="extend-minutes"
+                type="number"
+                min={1}
+                max={60}
+                value={extendMinutes}
+                onChange={(e) => setExtendMinutes(e.target.value)}
+              />
+            </>
+          )}
+        </Modal>
       )}
-    </div>
+    </Page>
   );
 }
 

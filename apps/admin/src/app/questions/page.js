@@ -1,35 +1,29 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Plus, Search } from 'lucide-react';
 import { useAdminApi } from '@/hooks/useAdminApi';
 import { ProtectedAdminRoute } from '@/components/admin/ProtectedAdminRoute';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { ConfirmModal } from '@/components/admin/ConfirmModal';
 import { ReferenceBadge } from '@/components/admin/ReferenceBadge';
+import { Alert, DifficultyBadge, EmptyState, Loading, Page, PageHeader, TypeBadge } from '@/components/admin/ui';
 import MathText from '@/components/MathText';
 import { fetchAllQuestions } from '@/lib/fetchAllQuestions';
+import { questionTypeLabel, truncate } from '@/lib/format';
 import styles from './questions.module.css';
 
-/**
- * OPTIMIZED QUESTIONS PAGE - NO AUTO-FETCH
- * 
- * Performance Pattern:
- * - Page renders instantly (no API calls on mount)
- * - Questions are fetched ONLY when user clicks "Load Questions"
- * - Filters and search work on already-loaded data
- * - Delete operations update local state immediately
- */
+const NO_FILTERS = { search: '', domain: '', type: '', difficulty: '' };
+
 function QuestionsContent() {
-  const router = useRouter();
   const { apiFetch } = useAdminApi();
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const [filterDomain, setFilterDomain] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [filters, setFilters] = useState(NO_FILTERS);
   const [requestedPage, setPage] = useState(1);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -62,7 +56,7 @@ function QuestionsContent() {
     try {
       await apiFetch(`/api/question/${confirmDeleteId}`, { method: 'DELETE' });
       setQuestions((prev) => prev.filter((q) => q.id !== confirmDeleteId));
-      setSuccessMessage('Question deleted successfully');
+      setSuccessMessage('Question deleted');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {
       setError(err.message);
@@ -72,215 +66,162 @@ function QuestionsContent() {
     }
   };
 
+  const updateFilter = (name, value) => {
+    setFilters((prev) => ({ ...prev, [name]: value }));
+    setPage(1);
+  };
+
+  const domains = [...new Set(questions.map((q) => q.domain).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const hasFilters = Object.values(filters).some(Boolean);
+
   const filteredQuestions = questions.filter((q) => {
-    const term = searchTerm.toLowerCase();
-    const matchesDomain = !filterDomain || q.domain?.toLowerCase().includes(filterDomain.toLowerCase());
-    const matchesSearch =
-      !searchTerm ||
-      q.statement?.toLowerCase().includes(term) ||
-      q.referenceNo?.toLowerCase().includes(term);
-    return matchesDomain && matchesSearch;
+    const term = filters.search.trim().toLowerCase();
+    return (
+      (!filters.domain || q.domain === filters.domain) &&
+      (!filters.type || q.questionType === filters.type) &&
+      (!filters.difficulty || q.difficulty === filters.difficulty) &&
+      (!term || q.statement?.toLowerCase().includes(term) || q.referenceNo?.toLowerCase().includes(term))
+    );
   });
 
   const totalPages = Math.ceil(filteredQuestions.length / itemsPerPage);
   // Deleting the last question of the last page must not leave an empty page
   const page = Math.min(requestedPage, Math.max(1, totalPages));
+  const firstIndex = (page - 1) * itemsPerPage;
+  const paginatedQuestions = filteredQuestions.slice(firstIndex, firstIndex + itemsPerPage);
 
-  const paginatedQuestions = filteredQuestions.slice(
-    (page - 1) * itemsPerPage,
-    page * itemsPerPage
-  );
-
-  const getDifficultyClass = (difficulty) => {
-    const lower = difficulty?.toLowerCase() || '';
-    if (lower === 'easy') return styles.easy;
-    if (lower === 'medium') return styles.medium;
-    if (lower === 'hard') return styles.hard;
-    return '';
-  };
+  const pageButtons = Math.min(5, totalPages);
+  const firstPageButton = Math.max(1, Math.min(page - 2, totalPages - pageButtons + 1));
 
   return (
-    <div className={styles.questionsContainer}>
-      <div className={styles.questionsHeader}>
-        <div className={styles.questionsTitle}>
-          <h1>Manage Questions</h1>
-          <p>Create, edit, and delete exam questions</p>
-        </div>
-        <button
-          className={styles.createButton}
-          onClick={() => router.push('/questions/create')}
+    <Page>
+      <PageHeader
+        title="Question bank"
+        subtitle="Questions here can be added to any draft exam."
+        actions={
+          <Link href="/questions/create" className="btn btn-primary"><Plus size={16} /> New question</Link>
+        }
+      />
+
+      <Alert>{error}</Alert>
+      <Alert type="success" floating>{successMessage}</Alert>
+
+      {!loaded ? (
+        loading || !error ? (
+          <Loading label="Loading questions…" />
+        ) : (
+          <button type="button" className="btn btn-secondary" style={{ justifySelf: 'start' }} onClick={fetchQuestions}>Try again</button>
+        )
+      ) : questions.length === 0 ? (
+        <EmptyState
+          title="No questions yet"
+          action={<Link href="/questions/create" className="btn btn-primary">Create a question</Link>}
         >
-          + Create Question
-        </button>
-      </div>
-
-      {error && <div className={styles.errorAlert}>{error}</div>}
-      {successMessage && <div className={styles.successAlert}>{successMessage}</div>}
-
-      {/* Load Button - Only shown when data not loaded */}
-      {!loaded && (
-        <div className={styles.loadSection}>
-          <button
-            className={styles.loadButton}
-            onClick={fetchQuestions}
-            disabled={loading}
-          >
-            {loading ? 'Loading Questions...' : 'Load Questions'}
-          </button>
-        </div>
-      )}
-
-      {/* Filters - Only shown after data is loaded */}
-      {loaded && (
-        <div className={styles.filterSection}>
-          <div className={styles.searchBox}>
-            <input
-              type="text"
-              placeholder="Search by question statement..."
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setPage(1);
-              }}
-            />
-          </div>
-          <div className={styles.filterGrid}>
-            <div className={styles.filterGroup}>
-              <label>Filter by Domain</label>
+          Write one yourself, or extract a set from a document in AI drafts.
+        </EmptyState>
+      ) : (
+        <>
+          <div className={styles.filters}>
+            <div className={styles.search}>
+              <Search size={16} aria-hidden="true" />
               <input
-                type="text"
-                placeholder="e.g., Web Development, Mathematics"
-                value={filterDomain}
-                onChange={(e) => {
-                  setFilterDomain(e.target.value);
-                  setPage(1);
-                }}
+                type="search"
+                aria-label="Search questions"
+                placeholder="Search by question or ref ID"
+                value={filters.search}
+                onChange={(e) => updateFilter('search', e.target.value)}
               />
             </div>
+            <select aria-label="Domain" value={filters.domain} onChange={(e) => updateFilter('domain', e.target.value)}>
+              <option value="">All domains</option>
+              {domains.map((d) => <option key={d} value={d}>{d}</option>)}
+            </select>
+            <select aria-label="Type" value={filters.type} onChange={(e) => updateFilter('type', e.target.value)}>
+              <option value="">All types</option>
+              {['SINGLE_CORRECT', 'MULTIPLE_CORRECT', 'NUMERICAL'].map((t) => (
+                <option key={t} value={t}>{questionTypeLabel(t)}</option>
+              ))}
+            </select>
+            <select aria-label="Difficulty" value={filters.difficulty} onChange={(e) => updateFilter('difficulty', e.target.value)}>
+              <option value="">Any difficulty</option>
+              <option value="EASY">Easy</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HARD">Hard</option>
+            </select>
           </div>
-        </div>
-      )}
 
-      {/* Results - Only shown after data is loaded */}
-      {loaded && (
-        <>
-          {questions.length === 0 ? (
-            <div className={styles.emptyState}>
-              <p className={styles.emptyStateText}>No questions yet</p>
-              <button
-                className={styles.emptyStateButton}
-                onClick={() => router.push('/questions/create')}
-              >
-                Create First Question
-              </button>
-            </div>
-          ) : filteredQuestions.length === 0 ? (
-            <div className={styles.emptyState}>
-              <p className={styles.emptyStateText}>No questions match your filter</p>
-            </div>
+          {filteredQuestions.length === 0 ? (
+            <EmptyState
+              title="No matching questions"
+              action={<button type="button" className="btn btn-secondary" onClick={() => setFilters(NO_FILTERS)}>Clear filters</button>}
+            />
           ) : (
             <>
-              <div className={styles.questionsTable}>
-                <div className={styles.tableWrapper}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th className={styles.tableHeader}>Ref ID</th>
-                        <th className={styles.tableHeader}>Question Statement</th>
-                        <th className={styles.tableHeader}>Type</th>
-                        <th className={styles.tableHeader}>Domain</th>
-                        <th className={styles.tableHeader}>Difficulty</th>
-                        <th className={styles.tableHeader}>Actions</th>
+              <div className="card card-flush">
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Ref ID</th>
+                      <th>Question</th>
+                      <th>Type</th>
+                      <th>Domain</th>
+                      <th>Difficulty</th>
+                      <th><span className="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginatedQuestions.map((question) => (
+                      <tr key={question.id}>
+                        <td><ReferenceBadge value={question.referenceNo} /></td>
+                        <td className={styles.statement}>
+                          <MathText text={truncate(question.statement, 140)} />
+                        </td>
+                        <td><TypeBadge type={question.questionType} /></td>
+                        <td>{question.domain || '—'}</td>
+                        <td><DifficultyBadge difficulty={question.difficulty} /></td>
+                        <td>
+                          <div className={styles.rowActions}>
+                            <Link href={`/questions/${question.id}`} className="btn btn-secondary btn-small">Edit</Link>
+                            <button
+                              type="button"
+                              className="btn btn-danger-quiet btn-small"
+                              onClick={() => handleDelete(question.id)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {paginatedQuestions.map((question) => (
-                        <tr key={question.id} className={styles.tableRow}>
-                          <td className={styles.tableCell}>
-                            <ReferenceBadge value={question.referenceNo} />
-                          </td>
-                          <td className={styles.tableCell}>
-                            <MathText text={question.statement?.length > 100 ? `${question.statement.substring(0, 100)}...` : question.statement} />
-                          </td>
-                          <td className={styles.tableCell}>
-                            <span className={styles.questionType}>
-                              {question.questionType || 'MULTIPLE_CORRECT'}
-                            </span>
-                          </td>
-                          <td className={styles.tableCell}>{question.domain || 'N/A'}</td>
-                          <td className={styles.tableCell}>
-                            <span className={`${styles.difficulty} ${getDifficultyClass(question.difficulty)}`}>
-                              {question.difficulty || 'N/A'}
-                            </span>
-                          </td>
-                          <td className={styles.tableCell}>
-                            <div className={styles.actionButtons}>
-                              <button
-                                className={styles.editButton}
-                                onClick={() => router.push(`/questions/${question.id}`)}
-                              >
-                                Edit
-                              </button>
-                              <button
-                                className={styles.deleteButton}
-                                onClick={() => handleDelete(question.id)}
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))}
+                  </tbody>
+                </table>
               </div>
 
-              {totalPages > 1 && (
-                <div className={styles.pagination}>
-                  <button
-                    className={styles.pageButton}
-                    onClick={() => setPage(1)}
-                    disabled={page === 1}
-                  >
-                    ← First
-                  </button>
-                  <button
-                    className={styles.pageButton}
-                    onClick={() => setPage(Math.max(1, page - 1))}
-                    disabled={page === 1}
-                  >
-                    ← Prev
-                  </button>
-                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                    const pageNum = Math.max(1, page - 2) + i;
-                    if (pageNum > totalPages) return null;
-                    return (
+              <div className={styles.footer}>
+                <p>
+                  {firstIndex + 1}–{firstIndex + paginatedQuestions.length} of {filteredQuestions.length}
+                  {hasFilters && ` (filtered from ${questions.length})`}
+                </p>
+                {totalPages > 1 && (
+                  <nav className={styles.pagination} aria-label="Pages">
+                    <button type="button" onClick={() => setPage(1)} disabled={page === 1}>← First</button>
+                    <button type="button" onClick={() => setPage(page - 1)} disabled={page === 1}>← Prev</button>
+                    {Array.from({ length: pageButtons }, (_, i) => firstPageButton + i).map((n) => (
                       <button
-                        key={pageNum}
-                        className={`${styles.pageButton} ${page === pageNum ? styles.active : ''}`}
-                        onClick={() => setPage(pageNum)}
+                        key={n}
+                        type="button"
+                        aria-current={n === page ? 'page' : undefined}
+                        className={styles.pageNumber}
+                        onClick={() => setPage(n)}
                       >
-                        {pageNum}
+                        {n}
                       </button>
-                    );
-                  })}
-                  <button
-                    className={styles.pageButton}
-                    onClick={() => setPage(Math.min(totalPages, page + 1))}
-                    disabled={page === totalPages}
-                  >
-                    Next →
-                  </button>
-                  <button
-                    className={styles.pageButton}
-                    onClick={() => setPage(totalPages)}
-                    disabled={page === totalPages}
-                  >
-                    Last →
-                  </button>
-                </div>
-              )}
+                    ))}
+                    <button type="button" onClick={() => setPage(page + 1)} disabled={page === totalPages}>Next →</button>
+                    <button type="button" onClick={() => setPage(totalPages)} disabled={page === totalPages}>Last →</button>
+                  </nav>
+                )}
+              </div>
             </>
           )}
         </>
@@ -288,15 +229,15 @@ function QuestionsContent() {
 
       <ConfirmModal
         isOpen={Boolean(confirmDeleteId)}
-        title="Delete Question"
-        message="Are you sure you want to delete this question? Questions used in published/closed exams cannot be deleted."
+        title="Delete this question?"
+        message="It will be removed from the question bank. Questions used in a published or closed exam can't be deleted."
         confirmLabel="Delete"
         variant="danger"
         isProcessing={isDeleting}
         onConfirm={confirmDelete}
         onCancel={() => setConfirmDeleteId(null)}
       />
-    </div>
+    </Page>
   );
 }
 

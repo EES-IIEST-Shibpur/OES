@@ -64,6 +64,16 @@ export const getBullMQConnectionOptions = () => {
     return options;
 };
 
+/**
+ * BullMQ polls Redis every 5 seconds per worker by default, which burns through free-tier
+ * command quotas while idle. New jobs still wake a waiting worker immediately; these values only
+ * control how often an idle worker re-issues its wait and looks for stalled jobs.
+ */
+export const LOW_USAGE_WORKER_OPTIONS = {
+    drainDelay: 240, // seconds
+    stalledInterval: 5 * 60 * 1000, // milliseconds
+};
+
 export const closeRedis = async () => {
     if (redisClient) {
         await redisClient.quit();

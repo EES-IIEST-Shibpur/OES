@@ -7,6 +7,15 @@ import { addScoreCalculationJob, isScoreQueueInitialized } from "../services/sco
 let cronJob = null;
 let isRunning = false;
 
+// Querying every minute keeps a serverless database awake around the clock, so only query while
+// an attempt may be in progress. Starts true to pick up attempts left over from before a restart.
+let attemptsMayBeActive = true;
+
+/** Resume the per-minute check; call after an exam attempt is created */
+export const notifyAttemptStarted = () => {
+  attemptsMayBeActive = true;
+};
+
 /**
  * Initialize the auto-submit cron job
  */
@@ -17,14 +26,18 @@ export const initializeAutoSubmitCron = () => {
 
   // Cron job to auto-submit overdue exam attempts every minute
   cronJob = cron.schedule("*/1 * * * *", async () => {
-    if (isRunning) return;
+    if (isRunning || !attemptsMayBeActive) return;
     isRunning = true;
+    // Cleared before the query so an attempt started meanwhile is not missed
+    attemptsMayBeActive = false;
 
     try {
       const attempts = await ExamAttempt.findAll({
         where: { status: "IN_PROGRESS" },
         include: Exam,
       });
+
+      if (attempts.length > 0) attemptsMayBeActive = true;
 
       const now = new Date();
 
@@ -72,6 +85,7 @@ export const initializeAutoSubmitCron = () => {
         }
       }
     } catch (error) {
+      attemptsMayBeActive = true; // Retry on the next tick
       console.error("Auto-submit cron error:", error.message);
     } finally {
       isRunning = false;

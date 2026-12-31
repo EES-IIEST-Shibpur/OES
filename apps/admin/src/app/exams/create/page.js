@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAdminApi } from '@/hooks/useAdminApi';
 import { ProtectedAdminRoute } from '@/components/admin/ProtectedAdminRoute';
 import { AdminLayout } from '@/components/admin/AdminLayout';
+import { Alert, Page, PageHeader } from '@/components/admin/ui';
 import styles from '../examForm.module.css';
 
 function CreateExamContent() {
@@ -108,28 +109,28 @@ function CreateExamContent() {
   };
 
   return (
-    <div className={styles.examFormContainer}>
+    <Page narrow>
+      <PageHeader
+        title="New exam"
+        subtitle="Saved as a draft. You'll add questions next, and publish when it's ready."
+        backHref="/exams"
+        backLabel="Exams"
+      />
+
       <div className={styles.formCard}>
-        <div className={styles.formHeader}>
-          <h1>Create Exam</h1>
-          <p>Create a new exam in the system</p>
-        </div>
-
-        {error && <div className={styles.errorAlert}>{error}</div>}
-
         <form onSubmit={handleSubmit}>
           <div className={styles.formSection}>
-            <h2 className={styles.sectionTitle}>Basic Information</h2>
+            <h2 className={styles.sectionTitle}>Details</h2>
 
             <div className={styles.formGroup}>
               <label htmlFor="title">
-                Exam Title <span className={styles.requiredField}>*</span>
+                Title <span className={styles.requiredField}>*</span>
               </label>
               <input
                 id="title"
                 type="text"
                 name="title"
-                placeholder="e.g., PwC Intern Online Assessment"
+                placeholder="e.g. Network Theory Mock Test"
                 value={formData.title}
                 onChange={handleInputChange}
                 required
@@ -152,7 +153,7 @@ function CreateExamContent() {
 
             <div className={styles.formGroup}>
               <label htmlFor="durationMinutes">
-                Duration (minutes) <span className={styles.requiredField}>*</span>
+                Time allowed (minutes) <span className={styles.requiredField}>*</span>
               </label>
               <input
                 id="durationMinutes"
@@ -173,7 +174,7 @@ function CreateExamContent() {
             <div className={styles.formRow}>
               <div className={styles.formGroup}>
                 <label htmlFor="startTime">
-                  Start Time <span className={styles.requiredField}>*</span>
+                  Opens <span className={styles.requiredField}>*</span>
                 </label>
                 <input
                   id="startTime"
@@ -187,7 +188,7 @@ function CreateExamContent() {
 
               <div className={styles.formGroup}>
                 <label htmlFor="endTime">
-                  End Time <span className={styles.requiredField}>*</span>
+                  Closes <span className={styles.requiredField}>*</span>
                 </label>
                 <input
                   id="endTime"
@@ -202,25 +203,26 @@ function CreateExamContent() {
           </div>
 
           <div className={styles.formActions}>
-            <button
-              type="submit"
-              className={styles.submitButton}
-              disabled={loading}
-            >
-              {loading && <span className={styles.loadingSpinner}></span>}
-              {loading ? 'Creating...' : 'Create Exam'}
-            </button>
+            {/* Next to the buttons, so it is visible wherever the form is scrolled */}
+            {error && <div className={styles.formError}><Alert>{error}</Alert></div>}
             <button
               type="button"
-              className={styles.cancelButton}
+              className="btn btn-secondary"
               onClick={() => router.push('/exams')}
             >
               Cancel
             </button>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={loading}
+            >
+              {loading ? 'Creating...' : 'Create exam'}
+            </button>
           </div>
         </form>
       </div>
-    </div>
+    </Page>
   );
 }
 

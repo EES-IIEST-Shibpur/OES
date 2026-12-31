@@ -9,6 +9,10 @@
   --color-primary-border: #bbf7d0;
   --color-primary-text: #166534;
 
+  /* Buttons and links: the brand green is too light to carry white text */
+  --action: #3f7a3a;
+  --action-hover: #33642f;
+
   /* Compatibility aliases */
   --primary: #75B06F;
   --primary-dark: #5a9454;
@@ -89,7 +93,7 @@ select {
 
 input[type='checkbox'],
 input[type='radio'] {
-  accent-color: var(--primary);
+  accent-color: var(--action);
   cursor: pointer;
 }
 
@@ -103,7 +107,7 @@ select:focus {
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--gray-400);
+  color: var(--gray-500);
 }
 
 /* Buttons */
@@ -118,7 +122,12 @@ button {
 }
 
 .btn {
-  padding: 0.65rem 1.25rem;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--border-radius);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -128,19 +137,16 @@ button {
 }
 
 .btn-primary {
-  background-color: var(--primary);
+  background-color: var(--action);
   color: #ffffff;
-  box-shadow: var(--shadow-xs);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--primary-dark);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
+  background-color: var(--action-hover);
 }
 
-.btn-primary:disabled {
-  background-color: var(--gray-300);
+.btn:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -164,27 +170,21 @@ button {
   background-color: #b91c1c;
 }
 
-.btn-success {
-  background-color: var(--primary);
-  color: #ffffff;
+.btn-danger-quiet {
+  background-color: #ffffff;
+  color: #b91c1c;
+  border: 1px solid var(--gray-300);
 }
 
-.btn-success:hover:not(:disabled) {
-  background-color: var(--primary-dark);
-}
-
-.btn-warning {
-  background-color: var(--warning);
-  color: #ffffff;
-}
-
-.btn-warning:hover:not(:disabled) {
-  background-color: #b45309;
+.btn-danger-quiet:hover:not(:disabled) {
+  background-color: var(--danger-light);
+  border-color: #fecaca;
 }
 
 .btn-small {
-  padding: 0.45rem 0.9rem;
-  font-size: 0.84rem;
+  min-height: 34px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
 }
 
 /* Cards */
@@ -194,18 +194,31 @@ button {
   box-shadow: var(--shadow-xs);
   padding: 1.5rem;
   border: 1px solid var(--gray-200);
-  transition: var(--transition);
 }
 
-.card:hover {
-  box-shadow: var(--shadow-sm);
+/* A card whose content (usually a table) runs edge to edge and scrolls sideways if needed */
+.card-flush {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--gray-700);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 /* Alerts */
 .alert {
   padding: 0.85rem 1rem;
   border-radius: var(--border-radius);
-  margin-bottom: 1rem;
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -245,13 +258,12 @@ table {
 
 th {
   background-color: var(--gray-50);
-  padding: 0.8rem 1rem;
+  padding: 0.7rem 1rem;
   text-align: left;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--gray-500);
+  font-size: 0.83rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--gray-600);
   border-bottom: 1px solid var(--gray-200);
 }
 
@@ -270,7 +282,27 @@ tbody tr:hover {
   background-color: var(--gray-50);
 }
 
-/* Smooth focus rings & selection */
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Visible keyboard focus */
+a:focus-visible,
+button:focus-visible,
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible,
+label:has(input[type='file']:focus-visible) {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 1.5s !important;
+  }
+}
+
 ::selection {
   background-color: rgba(117, 176, 111, 0.22);
   color: var(--gray-900);

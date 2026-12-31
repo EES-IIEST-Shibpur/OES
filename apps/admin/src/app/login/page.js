@@ -4,7 +4,6 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import styles from '../login.module.css';
-import '../admin.global.css';
 
 /**
  * PUBLIC ROUTE: Login Page
@@ -26,6 +25,7 @@ function LoginPageContent() {
   
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [localError, setLocalError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Redirect if already authenticated
@@ -100,17 +100,17 @@ function LoginPageContent() {
     <div className={styles.loginContainer}>
       <div className={styles.loginCard}>
         <div className={styles.loginHeader}>
-          <h1>Admin Login</h1>
+          <h1>Admin login</h1>
           <p>Online Examination System</p>
         </div>
 
         {displayError && (
-          <div className={styles.errorAlert}>{displayError}</div>
+          <div className={`alert alert-error ${styles.error}`} role="alert">{displayError}</div>
         )}
 
         <form onSubmit={handleSubmit}>
           <div className={styles.formGroup}>
-            <label htmlFor="email">Email Address</label>
+            <label htmlFor="email">Email</label>
             <input
               id="email"
               type="email"
@@ -118,7 +118,6 @@ function LoginPageContent() {
               value={formData.email}
               onChange={handleChange}
               disabled={isSubmitting}
-              placeholder="Enter your email"
               autoComplete="email"
             />
           </div>
@@ -127,22 +126,25 @@ function LoginPageContent() {
             <label htmlFor="password">Password</label>
             <input
               id="password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               name="password"
               value={formData.password}
               onChange={handleChange}
               disabled={isSubmitting}
-              placeholder="Enter your password"
               autoComplete="current-password"
             />
+            <label className={styles.showPassword}>
+              <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
+              Show password
+            </label>
           </div>
 
           <button
             type="submit"
-            className={styles.loginButton}
+            className={`btn btn-primary ${styles.loginButton}`}
             disabled={isSubmitting}
           >
-            {isSubmitting ? 'Logging in...' : 'Login'}
+            {isSubmitting ? 'Logging in…' : 'Log in'}
           </button>
         </form>
       </div>

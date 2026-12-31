@@ -1,57 +1,78 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { LayoutDashboard, FileQuestion, ClipboardList, Sparkles } from 'lucide-react';
+import { LayoutDashboard, FileQuestion, ClipboardList, Sparkles, LogOut, Menu, X } from 'lucide-react';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import styles from './AdminLayout.module.css';
+
+const NAV_ITEMS = [
+  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'Exams', href: '/exams', icon: ClipboardList },
+  { label: 'Question bank', href: '/questions', icon: FileQuestion },
+  { label: 'AI drafts', href: '/drafts', icon: Sparkles },
+];
 
 export function AdminLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
   const { admin, logout } = useAdminAuth();
+  const [menuOpen, setMenuOpen] = useState(false); // small screens only
+  const email = admin?.email || admin?.data?.email || '';
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (e) => e.key === 'Escape' && setMenuOpen(false);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen]);
 
   const handleLogout = () => {
     logout();
     router.push('/login');
   };
 
-  const navItems = [
-    { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { label: 'Manage Questions', href: '/questions', icon: FileQuestion },
-    { label: 'AI Question Drafts', href: '/drafts', icon: Sparkles },
-    { label: 'Manage Exams', href: '/exams', icon: ClipboardList },
-  ];
-
-  const getInitials = () => {
-    const email = admin?.email || admin?.data?.email;
-    if (email) {
-      return email.charAt(0).toUpperCase();
-    }
-    return 'A';
-  };
-
   return (
     <div className={styles.adminLayout}>
-      <aside className={styles.sidebar}>
-        <div className={styles.sidebarHeader}>
-          <h2>Admin Panel</h2>
-          <p>OES Management</p>
+      <a href="#main" className={styles.skipLink}>Skip to content</a>
+
+      <div className={styles.mobileBar}>
+        <button
+          type="button"
+          className={styles.menuButton}
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={menuOpen}
+          aria-controls="admin-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+        <span>OES Admin</span>
+      </div>
+
+      {menuOpen && <div className={styles.scrim} onClick={() => setMenuOpen(false)} />}
+
+      <aside id="admin-menu" className={`${styles.sidebar} ${menuOpen ? styles.open : ''}`}>
+        <div className={styles.brand}>
+          <span className={styles.brandMark}>OES</span>
+          <span>Admin</span>
         </div>
 
-        <nav>
+        <nav aria-label="Main">
           <ul className={styles.navMenu}>
-            {navItems.map((item) => {
-              const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
-              const Icon = item.icon;
+            {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
+              const isActive = pathname === href || pathname.startsWith(`${href}/`);
               return (
-                <li key={item.href} className={styles.navItem}>
+                <li key={href}>
                   <Link
-                    href={item.href}
+                    href={href}
+                    aria-current={isActive ? 'page' : undefined}
                     className={`${styles.navLink} ${isActive ? styles.active : ''}`}
+                    onClick={() => setMenuOpen(false)}
                   >
-                    <Icon size={18} />
-                    <span>{item.label}</span>
+                    <Icon size={18} aria-hidden="true" />
+                    {label}
                   </Link>
                 </li>
               );
@@ -60,20 +81,17 @@ export function AdminLayout({ children }) {
         </nav>
 
         <div className={styles.sidebarFooter}>
-          <div className={styles.userInfo}>
-            <div className={styles.userAvatar}>{getInitials()}</div>
-            <div className={styles.userDetails}>
-              <h4>Admin</h4>
-              <p>{admin?.email || admin?.data?.email || 'admin@oes.com'}</p>
-            </div>
-          </div>
-          <button className={styles.logoutBtn} onClick={handleLogout}>
-            Logout
+          <p className={styles.account} title={email}>
+            <span>Signed in as</span>
+            {email || 'Admin'}
+          </p>
+          <button type="button" className={styles.logoutBtn} onClick={handleLogout}>
+            <LogOut size={17} aria-hidden="true" /> Log out
           </button>
         </div>
       </aside>
 
-      <main className={styles.mainContent}>
+      <main id="main" className={styles.mainContent}>
         {children}
       </main>
     </div>
