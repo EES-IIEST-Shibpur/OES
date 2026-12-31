@@ -184,6 +184,13 @@ export default function Signup() {
               >
                 {signupMutation.isPending ? "Submitting..." : "Signup"}
               </button>
+
+              <p className="text-xs text-center text-gray-600">
+                By signing up, you agree to the{" "}
+                <a href="/terms" target="_blank" className="underline">Terms of Use</a>,{" "}
+                <a href="/rules" target="_blank" className="underline">Exam Rules</a> and{" "}
+                <a href="/privacy" target="_blank" className="underline">Privacy Policy</a>.
+              </p>
             </>
           )}
 

@@ -28,8 +28,8 @@ export default function ExamInstructionsModal({ isOpen, onClose, onConfirm, exam
           {/* Introduction */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <p className="text-sm text-blue-900">
-              Please read these instructions carefully before starting the exam. 
-              Familiarize yourself with the navigation controls and exam interface.
+              Please read these instructions before you start. You have one attempt, and the timer
+              keeps running even if you refresh or close the page.
             </p>
           </div>
 
@@ -70,19 +70,19 @@ export default function ExamInstructionsModal({ isOpen, onClose, onConfirm, exam
                 <div className="flex items-center gap-2 px-3 py-2 bg-white rounded-lg border border-gray-300 text-sm">
                   <ChevronLeft className="w-4 h-4 text-gray-700" />
                   <span className="text-gray-700 font-medium">Previous</span>
-                  <span className="text-gray-500">- Navigate to previous question without saving</span>
+                  <span className="text-gray-500">- Go to the previous question without saving</span>
                 </div>
                 <div className="flex items-center gap-2 px-3 py-2 bg-white rounded-lg border border-gray-300 text-sm">
                   <ChevronRight className="w-4 h-4 text-gray-700" />
                   <span className="text-gray-700 font-medium">Next</span>
-                  <span className="text-gray-500">- Navigate to next question without saving</span>
+                  <span className="text-gray-500">- Go to the next question without saving</span>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 px-3 py-2 bg-white rounded-lg text-sm" style={{ backgroundColor: "#75B06F", color: "white" }}>
                 <Save className="w-4 h-4" />
                 <span className="font-medium">Save & Next</span>
-                <span className="opacity-90">- Saves answer and moves to next question instantly</span>
+                <span className="opacity-90">- Saves your answer and opens the next question</span>
               </div>
             </div>
           </div>
@@ -98,19 +98,23 @@ export default function ExamInstructionsModal({ isOpen, onClose, onConfirm, exam
                 <ul className="space-y-2 text-sm text-gray-700">
                   <li className="flex items-start gap-2">
                     <span className="text-green-600 font-bold">•</span>
-                    <span>Click on an option to select it. The selected option will be highlighted.</span>
+                    <span>Click an option to select it, then click <strong>Save &amp; Next</strong>. Answers that are not saved are not counted.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-green-600 font-bold">•</span>
-                    <span>For <strong>multiple-correct questions</strong>, you can select more than one option using checkboxes.</span>
+                    <span>For <strong>multiple-correct questions</strong>, select every correct option. There are no partial marks.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-green-600 font-bold">•</span>
-                    <span>For <strong>numerical questions</strong>, enter your answer in the input field provided.</span>
+                    <span>For <strong>numerical questions</strong>, type your answer in the box.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-green-600 font-bold">•</span>
-                    <span>Use the <strong>Clear</strong> button to remove your answer (this also clears any previously saved answer on the server).</span>
+                    <span>Use <strong>Clear</strong> to remove your answer, including one you have already saved.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-green-600 font-bold">•</span>
+                    <span>A wrong answer loses marks if the question has negative marking. An unanswered question scores zero.</span>
                   </li>
                 </ul>
               </div>
@@ -126,8 +130,8 @@ export default function ExamInstructionsModal({ isOpen, onClose, onConfirm, exam
             <div className="space-y-3 ml-9">
               <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
                 <p className="text-sm text-gray-700">
-                  <strong>Note:</strong> There is currently no &quot;Mark for Review&quot; feature. 
-                  You can navigate freely between questions using the question grid and return to any question before submitting the exam.
+                  <strong>Note:</strong> There is no &quot;Mark for Review&quot; button. 
+                  Use the question grid to return to any question before you submit.
                 </p>
               </div>
             </div>
@@ -153,15 +157,15 @@ export default function ExamInstructionsModal({ isOpen, onClose, onConfirm, exam
                 <ul className="space-y-2 text-sm text-gray-700">
                   <li className="flex items-start gap-2">
                     <span className="text-orange-600 font-bold">•</span>
-                    <span>A countdown timer is displayed at the top of the page showing remaining time.</span>
+                    <span>The timer at the top of the page shows your remaining time.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-orange-600 font-bold">•</span>
-                    <span><strong className="text-red-600">When time expires, the exam will automatically submit.</strong></span>
+                    <span><strong className="text-red-600">When time ends, your saved answers are submitted automatically.</strong></span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-orange-600 font-bold">•</span>
-                    <span>Manage your time wisely and keep track of the timer throughout the exam.</span>
+                    <span>The exam also ends when the exam window closes, so a late start may give you less time.</span>
                   </li>
                 </ul>
               </div>
@@ -188,15 +192,15 @@ export default function ExamInstructionsModal({ isOpen, onClose, onConfirm, exam
                 <ul className="space-y-2 text-sm text-gray-700">
                   <li className="flex items-start gap-2">
                     <span className="text-red-600 font-bold">•</span>
-                    <span>Click the <strong>Submit</strong> button to finalize and submit all your answers.</span>
+                    <span>Click <strong>Submit</strong> when you have finished.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-red-600 font-bold">•</span>
-                    <span className="text-red-700 font-semibold">⚠️ Submission is final and cannot be undone. You will not be able to change your answers after submitting.</span>
+                    <span className="text-red-700 font-semibold">Submission is final. You cannot change your answers afterwards.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-red-600 font-bold">•</span>
-                    <span>Review all your answers before submitting the exam.</span>
+                    <span>Check that every answer you want counted is saved.</span>
                   </li>
                 </ul>
               </div>
@@ -213,31 +217,28 @@ export default function ExamInstructionsModal({ isOpen, onClose, onConfirm, exam
               <div className="bg-amber-50 rounded-lg p-4 border border-amber-200">
                 <div className="flex items-center gap-2 text-amber-900 font-semibold text-sm mb-2">
                   <ShieldAlert className="w-4 h-4 text-amber-600" />
-                  Automated Security Monitoring Active
+                  Your activity is monitored during the exam
                 </div>
                 <ul className="space-y-1.5 text-sm text-amber-900/90">
-                  <li>• The exam runs in <strong>fullscreen mode</strong>. Exiting fullscreen is recorded as a violation.</li>
-                  <li>• <strong>Switching tabs</strong>, minimizing, or leaving the exam window is monitored and logged.</li>
-                  <li>• Copy, cut, paste, right-click, print, save, and developer shortcuts are disabled.</li>
-                  <li>• Only <strong>one active device and browser tab</strong> is allowed during your attempt.</li>
-                  <li>• Reaching the maximum warning limit will <strong>automatically submit</strong> your exam.</li>
+                  <li>• The exam runs in <strong>fullscreen mode</strong>. Leaving fullscreen counts as a warning.</li>
+                  <li>• <strong>Switching tabs</strong>, minimising the browser or leaving the exam window counts as a warning.</li>
+                  <li>• Copy, cut, paste, right-click, print, save, screenshots and developer shortcuts are not allowed, and trying them counts as a warning.</li>
+                  <li>• Only <strong>one active device and browser tab</strong> is allowed. Do not log out or sign in elsewhere, or your exam will be locked.</li>
+                  <li>• Reaching the warning limit <strong>submits your exam automatically</strong>.</li>
                 </ul>
+                <p className="mt-3 text-sm text-amber-900/90">
+                  Read the full <a href="/rules" target="_blank" className="underline font-medium">Exam Rules</a>.
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Important Note */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <p className="text-sm text-blue-900 font-medium">
-              <strong>💡 Important:</strong> All buttons shown in these instructions use the same colors, shapes, and styles as the actual exam interface to help you recognize them easily.
-            </p>
-          </div>
         </div>
 
         {/* Footer */}
         <div className="sticky bottom-0 bg-white border-t border-gray-200 px-6 py-4 flex items-center justify-between">
           <p className="text-sm text-gray-600">
-            Make sure you understand all instructions before proceeding.
+            The timer starts as soon as you start the exam.
           </p>
           <button
             onClick={onConfirm}

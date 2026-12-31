@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import styles from '../login.module.css';
@@ -100,8 +101,15 @@ function LoginPageContent() {
     <div className={styles.loginContainer}>
       <div className={styles.loginCard}>
         <div className={styles.loginHeader}>
+          <Image
+            src="/images/apticrack-logo-color.svg"
+            alt="AptiCrack"
+            width={171}
+            height={40}
+            priority
+            style={{ margin: '0 auto 1.25rem' }}
+          />
           <h1>Admin login</h1>
-          <p>Online Examination System</p>
         </div>
 
         {displayError && (

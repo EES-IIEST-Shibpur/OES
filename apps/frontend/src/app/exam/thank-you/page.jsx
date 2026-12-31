@@ -43,7 +43,7 @@ function ThankYouContent() {
             Your exam has been submitted successfully.
           </p>
           <p className="text-sm text-gray-600 mb-8">
-            Your responses have been recorded and are being evaluated. You can check your results once they are available.
+            Your answers have been recorded.
           </p>
 
           {/* Divider */}
@@ -72,7 +72,7 @@ function ThankYouContent() {
 
           {/* Footer Note */}
           <p className="text-xs text-gray-500 mt-6">
-            You will be notified once your results are ready.
+            Results open on the Results page after the exam window closes for everyone.
           </p>
         </div>
       </div>

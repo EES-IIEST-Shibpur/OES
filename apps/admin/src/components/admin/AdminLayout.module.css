@@ -37,17 +37,15 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.25rem 0.65rem 1.25rem;
-  font-size: 1.05rem;
-  font-weight: 700;
 }
 
-.brandMark {
-  padding: 0.25rem 0.5rem;
-  border-radius: 7px;
-  background: var(--action);
-  color: #ffffff;
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
+.adminTag {
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: var(--color-primary-light);
+  color: var(--color-primary-text);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .navMenu {
@@ -143,7 +141,6 @@
     padding: 0 0.75rem;
     background: #ffffff;
     border-bottom: 1px solid var(--gray-200);
-    font-weight: 700;
   }
 
   .menuButton {

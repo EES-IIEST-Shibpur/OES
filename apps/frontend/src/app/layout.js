@@ -5,8 +5,9 @@ import './globals.css';
 import { Toaster } from 'sonner';
 
 export const metadata = {
-  title: 'AptiCrack | Online Examination System',
-  description: 'Welcome to the Online Examination System',
+  title: { default: 'AptiCrack | Aptitude Tests by EES, IIEST Shibpur', template: '%s | AptiCrack' },
+  description:
+    "Free timed aptitude tests for placements, internships and competitive exams, by the Electrical Engineers' Society, IIEST Shibpur.",
 };
 
 export default function RootLayout({ children }) {

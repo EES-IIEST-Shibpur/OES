@@ -1,6 +1,8 @@
 'use client';
 
 import { useContext, useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AuthContext } from '@/context/AuthContext';
 import { User, LayoutDashboard, LogIn, UserPlus, LogOut, ChevronDown, ChevronUp, ChartColumn } from 'lucide-react';
@@ -31,12 +33,16 @@ export default function Navbar() {
   return (
     <header className="w-full border-b bg-white/70 backdrop-blur-sm top-0 z-30">
       <div className="max-w-7xl mx-auto flex justify-between items-center py-4 px-6">
-        <h1
-          className="text-xl font-semibold tracking-tight cursor-pointer"
-          onClick={() => router.push('/')}
-        >
-          AptiCrack
-        </h1>
+        <Link href="/" aria-label="AptiCrack home" className="shrink-0">
+          <Image
+            src="/images/apticrack-logo-color.svg"
+            alt="AptiCrack"
+            width={1096}
+            height={256}
+            priority
+            className="h-8 w-auto"
+          />
+        </Link>
         <div className="flex gap-3">
           {!isLoading && (
             <>

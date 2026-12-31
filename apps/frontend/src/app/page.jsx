@@ -44,13 +44,13 @@ export default function Home() {
           </div>
 
           <h1 className="text-4xl md:text-5xl font-extrabold leading-tight tracking-tight text-gray-900">
-            Ace Placement Aptitude With{" "}
+            Get Placement-Ready With{" "}
             <span className="text-[#5a9454]">AptiCrack</span>
           </h1>
 
           <p className="mt-5 text-base md:text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            Compete in timed weekly mock exams built for campus placements, internships, and
-            competitive tests—with real-time saving, fair server-side timers, and detailed answer reviews.
+            Practise with free, timed aptitude tests for campus placements, internships and competitive
+            exams. Then review every answer to see where you can improve.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3 justify-center">
@@ -91,13 +91,13 @@ export default function Home() {
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-gray-500 font-medium">
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#75B06F]" /> Single, Multiple &amp; Numerical Questions
+              <CheckCircle2 className="w-4 h-4 text-[#75B06F]" /> Free for Students
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#75B06F]" /> Refresh-Safe Auto-Saving
+              <CheckCircle2 className="w-4 h-4 text-[#75B06F]" /> Real Exam Conditions
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#75B06F]" /> Fair Backend Timer
+              <CheckCircle2 className="w-4 h-4 text-[#75B06F]" /> Full Answer Review
             </span>
           </div>
         </div>
@@ -111,43 +111,43 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
-              Built for Fair, Realistic Exam Practice
+              Practice That Feels Like the Real Test
             </h2>
             <p className="mt-2 text-sm md:text-base text-gray-600">
-              Everything you need to simulate real online assessments without distractions.
+              Everything you need to prepare for online aptitude rounds.
             </p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <Feature
               icon={Timer}
-              title="Server-Controlled Timer"
-              text="Strict backend timing with drift-free countdown and automatic submission when time ends."
+              title="Fair, Accurate Timer"
+              text="Our server keeps the time for everyone and submits your exam automatically when time ends."
             />
             <Feature
               icon={RefreshCw}
-              title="Refresh & Offline Safe"
-              text="Saved answers persist incrementally and queued answers sync automatically when reconnected."
+              title="Safe if You Disconnect"
+              text="Saved answers survive a refresh. Answers saved offline are sent when you reconnect."
             />
             <Feature
               icon={Sigma}
-              title="Math & Diagram Ready"
-              text="Clean textbook math rendering and zoomable high-resolution charts for data interpretation sets."
+              title="Maths and Diagrams"
+              text="Read equations clearly and zoom in on charts and figures."
             />
             <Feature
               icon={BarChart2}
               title="Detailed Answer Review"
-              text="After the exam window closes, inspect scores, accuracy, correct solutions, and download reports."
+              text="After the exam closes, compare your answers with the correct ones and download your report."
             />
             <Feature
               icon={ShieldCheck}
-              title="Secure Exam Integrity"
-              text="HttpOnly JWT sessions and locked result visibility keep every test fair for all students."
+              title="Fair Exam Rules"
+              text="Fullscreen exams, activity warnings and one attempt per student keep every test fair."
             />
             <Feature
               icon={Award}
               title="Hall of Excellence"
-              text="Top performers from each session are featured on the public leaderboard."
+              text="The top five scorers of the latest exam are featured on this page."
             />
           </div>
         </div>
@@ -158,7 +158,7 @@ export default function Home() {
         <div className="text-center max-w-xl mx-auto mb-12">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-900">How It Works</h2>
           <p className="mt-2 text-sm md:text-base text-gray-600">
-            Four simple steps from sign-up to detailed performance review.
+            From sign-up to answer review in four steps.
           </p>
         </div>
 
@@ -166,25 +166,25 @@ export default function Home() {
           <Step
             number="01"
             title="Create Account"
-            text="Sign up, verify your email, and complete your academic profile."
+            text="Sign up, verify your email and complete your academic profile."
             icon={UserPlus}
           />
           <Step
             number="02"
             title="Join a Live Exam"
-            text="View scheduled weekly tests on your dashboard and review instructions."
+            text="Find live and upcoming tests on your dashboard and read the instructions."
             icon={ClipboardCheck}
           />
           <Step
             number="03"
             title="Take the Test"
-            text="Answer MCQ, MSQ, and numerical questions under timed conditions."
+            text="Answer single-correct, multiple-correct and numerical questions against the clock."
             icon={Clock}
           />
           <Step
             number="04"
             title="Review Results"
-            text="Once the window closes, analyze your score and every question."
+            text="When the exam window closes, check your score and review every question."
             icon={LineChart}
           />
         </div>

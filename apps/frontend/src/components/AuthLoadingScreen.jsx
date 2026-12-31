@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 /**
  * AuthLoadingScreen Component
  * A modern, minimal loading screen that follows the project's theme
@@ -10,10 +12,13 @@ export default function AuthLoadingScreen() {
         {/* Logo with spinning ring */}
         <div className="mb-6 flex justify-center">
           <div className="relative">
-            <img 
-              src="/images/AptiCrack_Logo.png" 
-              alt="AptiCrack Logo" 
-              className="h-20 w-20 object-contain"
+            <Image
+              src="/images/apticrack-mark-color.svg"
+              alt="AptiCrack"
+              width={64}
+              height={64}
+              priority
+              className="m-2"
             />
             {/* Spinning ring around logo */}
             <div className="absolute inset-0 flex items-center justify-center">

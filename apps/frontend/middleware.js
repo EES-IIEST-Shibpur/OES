@@ -18,6 +18,9 @@ const publicRoutes = [
   '/about',
   '/contact',
   '/faq',
+  '/rules',
+  '/terms',
+  '/privacy',
 ];
 
 function decodeJwtPayload(tokenValue) {

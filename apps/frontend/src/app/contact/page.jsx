@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Mail, Phone, MapPin, Send, Linkedin, Instagram, Facebook } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, Linkedin, Instagram } from 'lucide-react';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import { apiFetch } from '@/lib/api';
@@ -61,7 +61,7 @@ export default function ContactPage() {
           <div className="text-center mb-12">
             <h1 className="text-4xl font-bold text-gray-800 mb-4">Get in Touch</h1>
             <p className="text-gray-600 text-lg">
-              Have questions? We&apos;d love to hear from you. Send us a message and we&apos;ll respond as soon as possible.
+              Have a question, a problem or a suggestion? Send us a message and we&apos;ll reply by email. If it is about an exam, include the exam title.
             </p>
           </div>
 
@@ -128,15 +128,6 @@ export default function ContactPage() {
                     >
                       <Instagram className="w-5 h-5 text-white" />
                     </a>
-                    <a
-                      href="https://facebook.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-3 rounded-lg bg-[#75B06F] hover:bg-[#5f9659] transition"
-                      aria-label="Facebook"
-                    >
-                      <Facebook className="w-5 h-5 text-white" />
-                    </a>
                   </div>
                 </div>
               </div>
@@ -159,7 +150,7 @@ export default function ContactPage() {
                     onChange={handleChange}
                     required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#75B06F] focus:border-transparent transition"
-                    placeholder="John Doe"
+                    placeholder="Your full name"
                   />
                 </div>
 
@@ -175,7 +166,7 @@ export default function ContactPage() {
                     onChange={handleChange}
                     required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#75B06F] focus:border-transparent transition"
-                    placeholder="john@example.com"
+                    placeholder="you@example.com"
                   />
                 </div>
 
@@ -207,7 +198,7 @@ export default function ContactPage() {
                     required
                     rows="5"
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#75B06F] focus:border-transparent transition resize-none"
-                    placeholder="Tell us more about your inquiry..."
+                    placeholder="Tell us what you need help with"
                   />
                 </div>
 

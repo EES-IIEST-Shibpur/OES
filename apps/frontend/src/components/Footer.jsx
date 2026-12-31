@@ -1,41 +1,87 @@
+import Image from 'next/image';
+import Link from 'next/link';
+import { SITE } from '@/constants/site';
+
+const ADMIN_URL =
+  process.env.NEXT_PUBLIC_ADMIN_URL ||
+  (process.env.NODE_ENV === 'development' ? 'http://localhost:3001' : null);
+
+const COLUMNS = [
+  {
+    title: 'Platform',
+    links: [
+      { href: '/dashboard', label: 'Dashboard' },
+      { href: '/results', label: 'Results' },
+      { href: '/about', label: 'About' },
+      { href: '/faq', label: 'FAQ' },
+    ],
+  },
+  {
+    title: 'Rules & Legal',
+    links: [
+      { href: '/rules', label: 'Exam Rules' },
+      { href: '/terms', label: 'Terms of Use' },
+      { href: '/privacy', label: 'Privacy Policy' },
+    ],
+  },
+];
+
+const linkClass = 'hover:text-white hover:underline transition';
+
 export default function Footer() {
   return (
     <footer className="bg-gray-900 text-gray-300 mt-auto">
-      <div className="max-w-7xl mx-auto px-6 py-12 grid md:grid-cols-3 gap-8">
-        <div>
-          <div className="flex items-center gap-2 mb-3">
-            <img 
-              src="/images/AptiCrack_Logo.png" 
-              alt="AptiCrack Logo" 
-              className="h-8 w-8 object-contain"
-            />
-            <h4 className="font-semibold text-white">AptiCrack</h4>
-          </div>
-          <p className="text-sm mt-2">
-            Enhancing aptitude skills for internships, placements, and competitive exams.
+      <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-2 lg:grid-cols-5 gap-x-8 gap-y-10">
+        <div className="col-span-2">
+          <Image
+            src="/images/apticrack-logo-on-dark.svg"
+            alt={SITE.name}
+            width={1096}
+            height={256}
+            className="h-9 w-auto"
+          />
+          <p className="text-sm mt-3 max-w-sm leading-relaxed">
+            Timed aptitude practice for placements, internships and competitive exams. Run by the {SITE.society},{' '}
+            {SITE.institute}.
           </p>
         </div>
-        <div>
-          <h4 className="font-semibold text-white">Quick Links</h4>
-          <ul className="mt-2 space-y-2 text-sm">
-            <li><a href={process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:3001"} className="hover:text-white" target="_blank" rel="noopener noreferrer">Admin Panel</a></li>
-            <li><a href="/about" className="hover:text-white">About</a></li>
-            <li><a href="/faq" className="hover:text-white">FAQ</a></li>
-            <li><a href="/contact" className="hover:text-white">Contact</a></li>
+
+        {COLUMNS.map((column) => (
+          <nav key={column.title} aria-label={column.title}>
+            <h2 className="text-sm font-semibold text-white">{column.title}</h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              {column.links.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} prefetch={false} className={linkClass}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+
+        <div className="col-span-2 lg:col-span-1">
+          <h2 className="text-sm font-semibold text-white">Get in Touch</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li><Link href="/contact" prefetch={false} className={linkClass}>Contact Us</Link></li>
+            <li><a href={`mailto:${SITE.email}`} className={`${linkClass} break-words`}>{SITE.email}</a></li>
+            <li><a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}>LinkedIn</a></li>
+            <li><a href={SITE.instagram} target="_blank" rel="noopener noreferrer" className={linkClass}>Instagram</a></li>
           </ul>
         </div>
-        <div>
-          <h4 className="font-semibold text-white">Contact</h4>
-          <p className="text-sm mt-2">
-            Email: <a href="mailto:contact@eesiiests.org" className="hover:text-white">contact@eesiiests.org</a>
-          </p>
-          <p className="text-sm">
-            Developer: <a href="mailto:aminulislam@eesiiests.org" className="hover:text-white">aminulislam@eesiiests.org</a>
+      </div>
+
+      <div className="border-t border-gray-700">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex flex-wrap justify-center sm:justify-between gap-x-6 gap-y-2 text-xs text-gray-400">
+          <p>© {new Date().getFullYear()} {SITE.society}, {SITE.institute}. All rights reserved.</p>
+          <p className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+            <a href={`mailto:${SITE.developerEmail}`} className={linkClass}>Developed by EES Web Team</a>
+            {ADMIN_URL && (
+              <a href={ADMIN_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>Admin</a>
+            )}
           </p>
         </div>
-      </div>
-      <div className="text-center text-xs py-4 border-t border-gray-700">
-        © {new Date().getFullYear()} Electrical Engineers&apos; Society. Developed by EES Web Team
       </div>
     </footer>
   );

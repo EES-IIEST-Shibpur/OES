@@ -119,10 +119,10 @@ const HomeLeaderboard = () => {
           {/* Logo */}
           <div className="flex justify-center mb-4">
             <Image 
-              src="/images/AptiCrack_Logo-removebg.png" 
-              alt="AptiCrack Logo" 
-              width={220} 
-              height={220}
+              src="/images/apticrack-stacked-color.svg"
+              alt="AptiCrack"
+              width={196}
+              height={140}
               className="object-contain"
             />
           </div>

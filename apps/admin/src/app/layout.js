@@ -3,8 +3,8 @@ import 'katex/dist/katex.min.css';
 import './globals.css';
 
 export const metadata = {
-  title: 'OES Admin | Online Examination System',
-  description: 'Admin panel for Online Examination System',
+  title: 'AptiCrack Admin',
+  description: 'Admin panel for AptiCrack',
 };
 
 export default function RootLayout({ children }) {

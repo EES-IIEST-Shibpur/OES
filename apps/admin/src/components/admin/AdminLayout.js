@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { LayoutDashboard, FileQuestion, ClipboardList, Sparkles, LogOut, Menu, X } from 'lucide-react';
@@ -48,15 +49,16 @@ export function AdminLayout({ children }) {
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
-        <span>OES Admin</span>
+        <Image src="/images/apticrack-logo-color.svg" alt="AptiCrack" width={120} height={28} priority />
+        <span className={styles.adminTag}>Admin</span>
       </div>
 
       {menuOpen && <div className={styles.scrim} onClick={() => setMenuOpen(false)} />}
 
       <aside id="admin-menu" className={`${styles.sidebar} ${menuOpen ? styles.open : ''}`}>
         <div className={styles.brand}>
-          <span className={styles.brandMark}>OES</span>
-          <span>Admin</span>
+          <Image src="/images/apticrack-logo-color.svg" alt="AptiCrack" width={137} height={32} priority />
+          <span className={styles.adminTag}>Admin</span>
         </div>
 
         <nav aria-label="Main">
