@@ -4,6 +4,8 @@ What changed in each AptiCrack release. Add new changes under "Unreleased" as yo
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-31
+
 ### Student site
 
 - New login, signup, password reset and email verification screens with clearer errors, laid out for phones and desktops.
