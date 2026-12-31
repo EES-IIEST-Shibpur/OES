@@ -1,7 +1,7 @@
 import { APP_ENV, FRONTEND_URL, ADMIN_URL, isPgSslEnabled } from "./config/env.js";
 import app from "./app.js";
 import { initializeDatabase, closeDatabase } from "./config/db.js";
-import { initializeEmailTransporter, verifyEmailTransporter } from "./services/email.service.js";
+import { verifyEmailTransporter } from "./services/email.service.js";
 import { initializeRedis, closeRedis } from "./config/redis.js";
 import { initializeEmailQueue, closeEmailQueue } from "./services/emailQueue.service.js";
 import { initializeScoreQueue, closeScoreQueue } from "./services/scoreCalculationQueue.service.js";
@@ -53,8 +53,8 @@ const startServer = async () => {
 
         // Email Service
         if (ENABLE_EMAIL_SERVICE) {
-            initializeEmailTransporter();
-            await verifyEmailTransporter();
+            // Runs in the background so a slow or blocked mail server can't delay startup
+            verifyEmailTransporter();
             initializedServices.push("email");
         }
 
