@@ -40,10 +40,13 @@ side menu and at `/api/health` on the backend.
 2. Commit everything on `main`, then create the release:
 
    ```bash
-   npm run release -- patch   # bug fixes: 1.0.0 -> 1.0.1
-   npm run release -- minor   # new features: 1.0.0 -> 1.1.0
-   npm run release -- major   # big or breaking changes: 1.0.0 -> 2.0.0
+   npm run release -- patch   # small updates: 1.0.0 -> 1.0.1
+   npm run release -- minor   # bigger updates: 1.0.5 -> 1.1.0
+   npm run release -- major   # major updates: 1.4.2 -> 2.0.0
    ```
+
+   The last number goes up to 100 and the middle one up to 10, then they roll over automatically:
+   `1.0.100` -> `1.1.0` and `1.10.0` -> `2.0.0`.
 
    Add `--dry-run` to preview it without changing anything.
 3. Publish it: `git push --follow-tags origin main`

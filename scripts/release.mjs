@@ -7,6 +7,10 @@ import { fileURLToPath } from "node:url";
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
+// Highest value of each part before it rolls over: 1.0.100 -> 1.1.0 and 1.10.x -> 2.0.0
+const MAX_PATCH = 100;
+const MAX_MINOR = 10;
+
 const APPS = ["apps/frontend", "apps/admin", "apps/backend"];
 const PACKAGE_FILES = ["package.json", ...APPS.map((app) => `${app}/package.json`)];
 const FILES = [...PACKAGE_FILES, "package-lock.json", "CHANGELOG.md"];
@@ -27,12 +31,10 @@ if (!["patch", "minor", "major", "current"].includes(type)) {
 
 const current = JSON.parse(readText("package.json")).version;
 const [major, minor, patch] = current.split(".").map(Number);
-const version = {
-  current,
-  patch: `${major}.${minor}.${patch + 1}`,
-  minor: `${major}.${minor + 1}.0`,
-  major: `${major + 1}.0.0`,
-}[type];
+const nextMajor = `${major + 1}.0.0`;
+const nextMinor = minor < MAX_MINOR ? `${major}.${minor + 1}.0` : nextMajor;
+const nextPatch = patch < MAX_PATCH ? `${major}.${minor}.${patch + 1}` : nextMinor;
+const version = { current, patch: nextPatch, minor: nextMinor, major: nextMajor }[type];
 const tag = `v${version}`;
 
 if (git("tag", "--list", tag)) fail(`${tag} already exists.`);
